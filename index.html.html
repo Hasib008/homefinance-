@@ -1,0 +1,1772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HomeFinance — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0d0f14; --surface:#13161e; --surface2:#1a1e28; --surface3:#222636;
+    --border:rgba(255,255,255,0.07); --accent:#f0c040; --accent2:#e07b54;
+    --accent3:#5b9cf6; --accent4:#6ee7b7; --danger:#f87171;
+    --text:#e8eaf0; --muted:#6b7280; --muted2:#9ca3af;
+    --radius:16px; --radius-sm:10px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Sora',sans-serif;font-size:14px;min-height:100vh;overflow-x:hidden;}
+  body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:.4;}
+  .app{display:flex;min-height:100vh;position:relative;z-index:1;}
+  .sidebar{width:220px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:24px 0;position:sticky;top:0;height:100vh;overflow-y:auto;}
+  .logo{padding:0 20px 28px;border-bottom:1px solid var(--border);margin-bottom:12px;}
+  .logo-text{font-family:'DM Serif Display',serif;font-size:20px;color:var(--accent);}
+  .logo-sub{font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:2px;}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;cursor:pointer;color:var(--muted2);font-size:13px;transition:all .2s;border-left:3px solid transparent;}
+  .nav-item:hover{color:var(--text);background:var(--surface2);}
+  .nav-item.active{color:var(--accent);background:rgba(240,192,64,.06);border-left-color:var(--accent);}
+  .nav-icon{font-size:16px;width:20px;text-align:center;}
+  .nav-section{padding:16px 20px 6px;font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;}
+  .sidebar-footer{margin-top:auto;padding:16px 20px;border-top:1px solid var(--border);}
+  .month-budget{background:var(--surface2);border-radius:var(--radius-sm);padding:12px;}
+  .budget-bar-bg{height:4px;background:var(--surface3);border-radius:99px;margin:8px 0 4px;}
+  .budget-bar-fill{height:4px;background:var(--accent);border-radius:99px;}
+  .main{flex:1;display:flex;flex-direction:column;min-width:0;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:20px 28px;border-bottom:1px solid var(--border);background:var(--surface);position:sticky;top:0;z-index:10;}
+  .page-title{font-family:'DM Serif Display',serif;font-size:22px;}
+  .topbar-right{display:flex;align-items:center;gap:12px;}
+  .alert-badge{background:var(--danger);color:#fff;font-size:10px;font-weight:600;padding:2px 7px;border-radius:99px;cursor:pointer;animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(248,113,113,.4)}50%{box-shadow:0 0 0 6px rgba(248,113,113,0)}}
+  .date-chip{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:6px 12px;font-size:12px;color:var(--muted2);font-family:'DM Mono',monospace;}
+  .btn-add{background:var(--accent);color:#0d0f14;border:none;border-radius:var(--radius-sm);padding:8px 16px;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;font-family:'Sora',sans-serif;transition:all .2s;}
+  .btn-add:hover{filter:brightness(1.1);transform:translateY(-1px);}
+  .content{padding:24px 28px;flex:1;}
+  .alert-banner{background:linear-gradient(135deg,rgba(248,113,113,.12),rgba(240,192,64,.06));border:1px solid rgba(248,113,113,.3);border-radius:var(--radius);padding:14px 18px;display:flex;align-items:center;gap:12px;margin-bottom:24px;animation:slideDown .4s ease;}
+  @keyframes slideDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+  .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+  .kpi-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;position:relative;overflow:hidden;transition:transform .2s,border-color .2s;}
+  .kpi-card:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.12);}
+  .kpi-card::after{content:'';position:absolute;top:0;right:0;width:60px;height:60px;border-radius:0 var(--radius) 0 60px;opacity:.08;}
+  .kpi-card:nth-child(1)::after{background:var(--accent);}
+  .kpi-card:nth-child(2)::after{background:var(--accent2);}
+  .kpi-card:nth-child(3)::after{background:var(--accent3);}
+  .kpi-card:nth-child(4)::after{background:var(--danger);}
+  .kpi-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;}
+  .kpi-value{font-family:'DM Serif Display',serif;font-size:28px;line-height:1;margin-bottom:6px;}
+  .kpi-card:nth-child(1) .kpi-value{color:var(--accent);}
+  .kpi-card:nth-child(2) .kpi-value{color:var(--accent2);}
+  .kpi-card:nth-child(3) .kpi-value{color:var(--accent3);}
+  .kpi-card:nth-child(4) .kpi-value{color:var(--danger);}
+  .kpi-sub{font-size:11px;color:var(--muted);}
+  .kpi-badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;padding:2px 8px;border-radius:99px;font-weight:600;margin-top:6px;}
+  .kpi-badge.up{background:rgba(110,231,183,.12);color:var(--accent4);}
+  .kpi-badge.down{background:rgba(248,113,113,.12);color:var(--danger);}
+  .grid-2{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;margin-bottom:20px;}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:20px;}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;transition:border-color .2s;}
+  .card:hover{border-color:rgba(255,255,255,.1);}
+  .card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+  .card-title{font-size:13px;font-weight:600;letter-spacing:.3px;}
+  .card-action{font-size:11px;color:var(--accent3);cursor:pointer;}
+  .bill-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer;}
+  .bill-item:last-child{border-bottom:none;}
+  .bill-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+  .bill-info{flex:1;}
+  .bill-name{font-size:13px;font-weight:500;}
+  .bill-due{font-size:11px;color:var(--muted);margin-top:2px;}
+  .bill-amount{font-family:'DM Mono',monospace;font-size:14px;font-weight:500;}
+  .bill-status{font-size:10px;padding:3px 8px;border-radius:99px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;}
+  .status-due{background:rgba(248,113,113,.15);color:var(--danger);}
+  .status-soon{background:rgba(240,192,64,.15);color:var(--accent);}
+  .status-ok{background:rgba(110,231,183,.12);color:var(--accent4);}
+  .status-paid{background:rgba(107,114,128,.15);color:var(--muted2);}
+  .tx-item{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);}
+  .tx-item:last-child{border-bottom:none;}
+  .tx-icon{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;background:var(--surface2);}
+  .tx-info{flex:1;}
+  .tx-name{font-size:12px;font-weight:500;}
+  .tx-cat{font-size:10px;color:var(--muted);margin-top:1px;}
+  .tx-amount{font-family:'DM Mono',monospace;font-size:12px;}
+  .tx-amount.credit{color:var(--accent4);}
+  .tx-amount.oversp{color:var(--danger);}
+  .sub-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);}
+  .sub-item:last-child{border-bottom:none;}
+  .sub-toggle{width:28px;height:16px;border-radius:99px;background:var(--accent4);cursor:pointer;position:relative;transition:background .2s;flex-shrink:0;}
+  .sub-toggle::after{content:'';position:absolute;top:2px;right:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .2s;}
+  .sub-toggle.off{background:var(--surface3);}
+  .sub-toggle.off::after{transform:translateX(-12px);}
+  .spend-chart{display:flex;align-items:flex-end;gap:6px;height:80px;margin-top:4px;}
+  .spend-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;}
+  .spend-bar{width:100%;border-radius:4px 4px 0 0;background:var(--surface3);transition:height .5s;}
+  .spend-bar.accent{background:var(--accent);}
+  .spend-bar.over{background:var(--danger);}
+  .school-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);}
+  .school-item:last-child{border-bottom:none;}
+  .child-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+  .prog-bar-bg{height:3px;background:var(--surface3);border-radius:99px;}
+  .prog-bar-fill{height:3px;border-radius:99px;}
+  .mortgage-donut{width:120px;height:120px;margin:0 auto 12px;}
+  .donut-svg{transform:rotate(-90deg);}
+  .mstat{background:var(--surface2);border-radius:var(--radius-sm);padding:10px;text-align:center;}
+  .mstat-val{font-family:'DM Mono',monospace;font-size:13px;font-weight:500;}
+  .mstat-label{font-size:10px;color:var(--muted);margin-top:3px;}
+  .reminder-item{display:flex;align-items:center;gap:10px;background:var(--surface2);border-radius:var(--radius-sm);padding:10px 14px;cursor:pointer;border:1px solid transparent;transition:border-color .2s,transform .15s;}
+  .reminder-item:hover{border-color:var(--border);transform:translateX(3px);}
+  .reminder-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+
+  /* ── GMAIL SETTINGS ─────────────────────── */
+  .settings-layout{display:grid;grid-template-columns:230px 1fr;gap:20px;}
+  .settings-sidebar-nav{display:flex;flex-direction:column;gap:3px;}
+  .set-nav{padding:10px 14px;border-radius:var(--radius-sm);cursor:pointer;font-size:13px;color:var(--muted2);transition:all .2s;display:flex;align-items:center;gap:10px;}
+  .set-nav:hover{background:var(--surface2);color:var(--text);}
+  .set-nav.active{background:rgba(240,192,64,.08);color:var(--accent);font-weight:500;}
+  .set-nav-badge{margin-left:auto;font-size:10px;background:var(--surface3);padding:1px 7px;border-radius:99px;}
+  .set-nav-badge.hot{background:rgba(240,192,64,.2);color:var(--accent);}
+  .gmail-status-box{margin-top:16px;padding:14px;background:var(--surface2);border-radius:var(--radius-sm);border:1px solid var(--border);}
+  .status-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px;}
+  .status-dot.on{background:var(--accent4);box-shadow:0 0 6px var(--accent4);}
+  .status-dot.off{background:var(--danger);}
+  .btn-gmail{width:100%;padding:9px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Sora',sans-serif;border:none;transition:all .2s;margin-top:10px;}
+  .btn-gmail.connect{background:linear-gradient(135deg,#4285f4,#34a853);color:#fff;}
+  .btn-gmail.disconnect{background:rgba(248,113,113,.12);color:var(--danger);border:1px solid rgba(248,113,113,.25);}
+  .btn-gmail.scan{background:var(--surface3);color:var(--text);border:1px solid var(--border);}
+  .howto-box{margin-top:12px;padding:12px 14px;background:rgba(91,156,246,.06);border:1px solid rgba(91,156,246,.2);border-radius:var(--radius-sm);}
+
+  /* Sender cards */
+  .sender-section-title{font-size:11px;font-weight:600;color:var(--muted2);text-transform:uppercase;letter-spacing:1.5px;margin:20px 0 10px;display:flex;align-items:center;gap:8px;}
+  .sender-section-title::after{content:'';flex:1;height:1px;background:var(--border);}
+  .sender-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:9px;}
+  .sender-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px 13px;display:flex;align-items:center;gap:11px;transition:all .2s;position:relative;}
+  .sender-card:hover{border-color:rgba(255,255,255,.12);}
+  .sender-card.on{border-color:rgba(110,231,183,.2);background:rgba(110,231,183,.03);}
+  .sender-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+  .sender-info{flex:1;min-width:0;}
+  .sender-name{font-size:12px;font-weight:500;}
+  .sender-email{font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .sender-cat-badge{font-size:9px;padding:2px 6px;border-radius:99px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-top:4px;display:inline-block;}
+  .sender-toggle{width:34px;height:19px;border-radius:99px;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0;}
+  .sender-toggle::after{content:'';position:absolute;top:2.5px;right:2.5px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .2s;}
+  .sender-toggle.on{background:var(--accent4);}
+  .sender-toggle.off{background:var(--surface3);}
+  .sender-toggle.off::after{transform:translateX(-15px);}
+  .del-btn{position:absolute;top:7px;right:7px;color:var(--muted);cursor:pointer;font-size:14px;opacity:0;transition:opacity .2s;line-height:1;padding:2px;}
+  .sender-card:hover .del-btn{opacity:1;}
+  .del-btn:hover{color:var(--danger);}
+
+  /* Add sender form */
+  .add-form{background:var(--surface2);border:1px dashed rgba(255,255,255,.1);border-radius:var(--radius);padding:18px;margin-bottom:4px;}
+  .add-form-title{font-size:12px;font-weight:600;color:var(--accent);margin-bottom:14px;}
+  .fg4{display:grid;grid-template-columns:1.4fr 1.6fr 1fr 80px;gap:10px;align-items:end;}
+  .form-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;display:block;}
+  .fi{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:9px 12px;color:var(--text);font-size:12px;font-family:'Sora',sans-serif;outline:none;transition:border-color .2s;}
+  .fi:focus{border-color:var(--accent3);}
+  .fi-sel{appearance:none;cursor:pointer;}
+  .btn-do{background:var(--accent3);color:#fff;border:none;border-radius:var(--radius-sm);padding:9px 0;font-size:12px;font-weight:600;cursor:pointer;font-family:'Sora',sans-serif;width:100%;transition:filter .2s;}
+  .btn-do:hover{filter:brightness(1.1);}
+
+  /* Keywords */
+  .kw-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+  .kw-tag{display:inline-flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);border-radius:99px;padding:5px 12px;font-size:12px;}
+  .kw-x{color:var(--muted);cursor:pointer;font-size:15px;line-height:1;}
+  .kw-x:hover{color:var(--danger);}
+  .kw-add{display:flex;gap:8px;margin-top:12px;}
+  .kw-suggest{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+  .kw-chip{background:var(--surface3);border:1px dashed rgba(255,255,255,.1);border-radius:99px;padding:4px 12px;font-size:11px;color:var(--muted2);cursor:pointer;transition:all .2s;}
+  .kw-chip:hover{border-color:var(--accent3);color:var(--text);}
+
+  /* Script box */
+  .script-box{background:#080a0f;border:1px solid var(--border);border-radius:var(--radius);padding:18px;font-family:'DM Mono',monospace;font-size:11px;color:#a5f3fc;line-height:1.7;white-space:pre-wrap;word-break:break-all;max-height:440px;overflow-y:auto;}
+  .btn-copy{background:var(--surface3);border:1px solid var(--border);border-radius:8px;padding:6px 14px;font-size:11px;color:var(--muted2);cursor:pointer;font-family:'Sora',sans-serif;transition:all .2s;}
+  .btn-copy:hover{color:var(--text);}
+  .btn-copy.done{background:rgba(110,231,183,.1);color:var(--accent4);border-color:rgba(110,231,183,.3);}
+
+  /* Scan results */
+  .scan-item{display:flex;align-items:flex-start;gap:12px;padding:12px;background:var(--surface2);border-radius:var(--radius-sm);margin-bottom:8px;border:1px solid var(--border);transition:border-color .2s;}
+  .scan-item.newbill{border-color:rgba(240,192,64,.3);}
+  .scan-badge{font-size:9px;padding:2px 7px;border-radius:99px;font-weight:600;text-transform:uppercase;white-space:nowrap;flex-shrink:0;margin-top:2px;}
+  .scan-badge.new{background:rgba(240,192,64,.15);color:var(--accent);}
+  .scan-badge.matched{background:rgba(110,231,183,.12);color:var(--accent4);}
+  .scan-badge.ignored{background:rgba(107,114,128,.15);color:var(--muted2);}
+
+  /* Category badge colours */
+  .c-streaming{background:rgba(239,68,68,.15);color:#f87171;}
+  .c-utilities{background:rgba(240,192,64,.15);color:var(--accent);}
+  .c-insurance{background:rgba(91,156,246,.15);color:var(--accent3);}
+  .c-telco{background:rgba(110,231,183,.12);color:var(--accent4);}
+  .c-bank{background:rgba(167,139,250,.15);color:#c4b5fd;}
+  .c-shopping{background:rgba(224,123,84,.15);color:var(--accent2);}
+  .c-school{background:rgba(244,114,182,.15);color:#f472b6;}
+  .c-other{background:rgba(107,114,128,.15);color:var(--muted2);}
+
+  /* Modal */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+  .modal-overlay.open{display:flex;animation:fadeIn .2s;}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  .modal{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:28px;width:480px;max-width:90vw;animation:slideUp .25s ease;}
+  @keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  .modal-title{font-family:'DM Serif Display',serif;font-size:22px;margin-bottom:20px;}
+  .form-row{margin-bottom:14px;}
+  .form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .modal-actions{display:flex;gap:10px;margin-top:20px;}
+  .btn-primary{flex:1;background:var(--accent);color:#0d0f14;border:none;border-radius:var(--radius-sm);padding:11px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Sora',sans-serif;}
+  .btn-cancel{background:var(--surface2);color:var(--muted2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px 20px;font-size:13px;cursor:pointer;font-family:'Sora',sans-serif;}
+  .toast-container{position:fixed;bottom:24px;right:24px;z-index:200;display:flex;flex-direction:column;gap:8px;}
+  .toast{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 16px;font-size:12px;min-width:240px;animation:slideLeft .3s ease;display:flex;align-items:center;gap:10px;}
+  @keyframes slideLeft{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+  .toast.success{border-left:3px solid var(--accent4);}
+  .toast.warn{border-left:3px solid var(--accent);}
+  .toast.error{border-left:3px solid var(--danger);}
+  @media(max-width:1000px){.kpi-row{grid-template-columns:1fr 1fr;}.grid-2{grid-template-columns:1fr;}.grid-3{grid-template-columns:1fr;}.settings-layout{grid-template-columns:1fr;}.fg4{grid-template-columns:1fr 1fr;}}
+
+  /* CSV Import */
+  .drop-zone{border:2px dashed rgba(255,255,255,.15);border-radius:var(--radius);padding:40px 20px;text-align:center;cursor:pointer;transition:all .25s;background:var(--surface2);}
+  .drop-zone:hover,.drop-zone.drag-over{border-color:var(--accent3);background:rgba(91,156,246,.06);}
+  .drop-zone-icon{font-size:40px;margin-bottom:12px;}
+  .drop-zone-title{font-size:15px;font-weight:600;color:var(--text);margin-bottom:6px;}
+  .drop-zone-sub{font-size:12px;color:var(--muted2);}
+  .csv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;}
+  .csv-slot{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:18px;text-align:center;transition:all .2s;position:relative;}
+  .csv-slot.loaded{border-color:rgba(110,231,183,.3);background:rgba(110,231,183,.04);}
+  .csv-slot.error{border-color:rgba(248,113,113,.3);background:rgba(248,113,113,.04);}
+  .csv-slot-icon{font-size:28px;margin-bottom:8px;}
+  .csv-slot-name{font-size:12px;font-weight:600;margin-bottom:4px;}
+  .csv-slot-status{font-size:11px;color:var(--muted);}
+  .csv-slot-count{font-size:10px;padding:2px 8px;border-radius:99px;margin-top:6px;display:inline-block;}
+  .csv-preview{max-height:320px;overflow-y:auto;}
+  .csv-preview-row{display:grid;grid-template-columns:80px 1fr 80px 80px 80px;gap:8px;padding:8px 10px;border-bottom:1px solid var(--border);font-size:11px;align-items:center;}
+  .csv-preview-row:last-child{border-bottom:none;}
+  .csv-preview-row.header{font-weight:600;color:var(--muted2);font-size:10px;text-transform:uppercase;background:var(--surface3);border-radius:8px 8px 0 0;}
+  .csv-preview-row.credit .amt{color:var(--accent4);}
+  .csv-preview-row.debit .amt{color:var(--text);}
+  .csv-preview-row.oversp .amt{color:var(--danger);}
+  .match-badge{font-size:9px;padding:2px 6px;border-radius:99px;font-weight:600;}
+  .match-bill{background:rgba(240,192,64,.15);color:var(--accent);}
+  .match-sub{background:rgba(91,156,246,.15);color:var(--accent3);}
+  .match-income{background:rgba(110,231,183,.12);color:var(--accent4);}
+  .match-none{background:var(--surface3);color:var(--muted);}
+  .import-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+  .imp-stat{background:var(--surface2);border-radius:var(--radius-sm);padding:12px;text-align:center;}
+  .imp-stat-val{font-family:'DM Mono',monospace;font-size:18px;font-weight:500;margin-bottom:3px;}
+  .imp-stat-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+  .alert-row{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface2);border-radius:var(--radius-sm);margin-bottom:8px;border:1px solid var(--border);}
+  .alert-row.danger{border-color:rgba(248,113,113,.3);background:rgba(248,113,113,.04);}
+  .alert-row.warn{border-color:rgba(240,192,64,.25);background:rgba(240,192,64,.03);}
+  .btn-import{background:var(--accent4);color:#0d0f14;border:none;border-radius:var(--radius-sm);padding:11px 24px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Sora',sans-serif;transition:all .2s;}
+  .btn-import:hover{filter:brightness(1.1);}
+  .btn-import:disabled{opacity:.4;cursor:not-allowed;}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo"><div class="logo-text">HomeFinance</div><div class="logo-sub">Family Budget</div></div>
+    <div class="nav-section">Overview</div>
+    <div class="nav-item active" data-tab="dashboard"><span class="nav-icon">🏠</span><span>Dashboard</span></div>
+    <div class="nav-item" data-tab="bills"><span class="nav-icon">📋</span><span>Bills</span></div>
+    <div class="nav-item" data-tab="transactions"><span class="nav-icon">💳</span><span>Transactions</span></div>
+    <div class="nav-section">Family</div>
+    <div class="nav-item" data-tab="school"><span class="nav-icon">🎒</span><span>School Fees</span></div>
+    <div class="nav-item" data-tab="mortgage"><span class="nav-icon">🏦</span><span>Mortgage</span></div>
+    <div class="nav-item" data-tab="subscriptions"><span class="nav-icon">🔄</span><span>Subscriptions</span></div>
+    <div class="nav-section">Tools</div>
+    <div class="nav-item" data-tab="reminders"><span class="nav-icon">🔔</span><span>Reminders</span></div>
+    <div class="nav-item" data-tab="gmail"><span class="nav-icon">📧</span><span>Gmail Alerts</span></div>
+    <div class="nav-item" data-tab="csvimport"><span class="nav-icon">📂</span><span>Import CSV</span></div>
+    <div class="sidebar-footer">
+      <div class="month-budget">
+        <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">May Budget</div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:16px;font-family:'DM Serif Display',serif;color:var(--accent)">$3,280</span><span style="font-size:10px;color:var(--muted)">of $4,800</span></div>
+        <div class="budget-bar-bg"><div class="budget-bar-fill" style="width:68%"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:11px"><span style="color:var(--accent)">68%</span><span style="color:var(--muted)">$1,520 left</span></div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="page-title" id="page-title">Dashboard</div>
+      <div class="topbar-right">
+        <span class="alert-badge" onclick="showAlertBanner()">⚠ 3 Alerts</span>
+        <div class="date-chip" id="current-date"></div>
+        <button class="btn-add" onclick="openModal()">+ Add Bill</button>
+      </div>
+    </div>
+    <div class="content" id="main-content"></div>
+  </main>
+</div>
+
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-title">Add New Bill</div>
+    <div class="form-row"><label class="form-label" style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;display:block">Bill Name</label><input class="fi" id="bill-name" placeholder="e.g. Electricity Bill"/></div>
+    <div class="form-row-2">
+      <div class="form-row" style="margin-bottom:0"><label class="form-label" style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;display:block">Amount ($)</label><input class="fi" id="bill-amount" type="number" placeholder="0.00"/></div>
+      <div class="form-row" style="margin-bottom:0"><label class="form-label" style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;display:block">Due Date</label><input class="fi" id="bill-date" type="date"/></div>
+    </div>
+    <div class="form-row" style="margin-top:14px"><label class="form-label" style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;display:block">Category</label>
+      <select class="fi fi-sel" id="bill-cat"><option value="utilities">🔌 Utilities</option><option value="insurance">🛡️ Insurance</option><option value="subscription">📺 Subscription</option><option value="school">🎒 School</option><option value="mortgage">🏦 Mortgage</option><option value="other">📦 Other</option></select>
+    </div>
+    <div class="form-row"><label class="form-label" style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;display:block">Repeat</label>
+      <select class="fi fi-sel" id="bill-repeat"><option>One-time</option><option>Monthly</option><option>Weekly</option><option>Quarterly</option><option>Yearly</option></select>
+    </div>
+    <div class="modal-actions"><button class="btn-cancel" onclick="closeModal()">Cancel</button><button class="btn-primary" onclick="addBill()">Save Bill</button></div>
+  </div>
+</div>
+<div class="toast-container" id="toasts"></div>
+
+<script>
+// ── STATE ─────────────────────────────────────────────────────────
+const S = {
+  tab:'dashboard', stab:'senders', gmailOn:false,
+  bills:[
+    {id:1,name:'Mortgage',icon:'🏦',amount:4568,dueDay:23,status:'soon',color:'#5b9cf6',cat:'mortgage',repeat:'Monthly'},
+    {id:2,name:'RAA Energy — Electricity',icon:'⚡',amount:85,dueDay:10,status:'soon',color:'#f0c040',cat:'utilities',repeat:'Weekly'},
+    {id:3,name:'AGL — Gas Bill',icon:'🔥',amount:140,dueDay:22,status:'ok',color:'#f97316',cat:'utilities',repeat:'Monthly'},
+    {id:4,name:'SA Water — 14 Bikila Ct',icon:'💧',amount:100,dueDay:6,status:'due',color:'#6ee7b7',cat:'utilities',repeat:'Monthly'},
+    {id:5,name:'Council Rates',icon:'🏛️',amount:1247.46,dueDay:1,status:'ok',color:'#34d399',cat:'other',repeat:'Quarterly'},
+    {id:6,name:'Home Insurance',icon:'🛡️',amount:185,dueDay:6,status:'ok',color:'#f472b6',cat:'insurance',repeat:'Monthly'},
+    {id:7,name:'Hasib Rego',icon:'🚗',amount:170,dueDay:18,status:'ok',color:'#a78bfa',cat:'insurance',repeat:'Quarterly'},
+    {id:8,name:'Anika Rego',icon:'🚙',amount:175,dueDay:26,status:'ok',color:'#e879f9',cat:'insurance',repeat:'Monthly'},
+    {id:9,name:'RAA',icon:'🛻',amount:21,dueDay:15,status:'ok',color:'#fb923c',cat:'insurance',repeat:'Monthly'},
+    {id:10,name:'AAMI (Anika)',icon:'🛡️',amount:113,dueDay:15,status:'ok',color:'#60a5fa',cat:'insurance',repeat:'Monthly'},
+    {id:11,name:'AAMI (Hasib)',icon:'🛡️',amount:89,dueDay:15,status:'ok',color:'#818cf8',cat:'insurance',repeat:'Monthly'},
+    {id:12,name:'Medibank',icon:'🏥',amount:125,dueDay:10,status:'ok',color:'#4ade80',cat:'insurance',repeat:'Fortnightly'},
+    {id:13,name:'Optus',icon:'📱',amount:243.55,dueDay:15,status:'ok',color:'#facc15',cat:'utilities',repeat:'Monthly'},
+    {id:14,name:'YouTube Premium',icon:'▶️',amount:40,dueDay:15,status:'ok',color:'#f87171',cat:'subscription',repeat:'Monthly'},
+    {id:15,name:'Google Drive (Hasib)',icon:'🔷',amount:15,dueDay:15,status:'ok',color:'#4285f4',cat:'subscription',repeat:'Monthly'},
+    {id:16,name:'Google Drive (Anika)',icon:'🔷',amount:15,dueDay:11,status:'ok',color:'#34a853',cat:'subscription',repeat:'Monthly'},
+    {id:17,name:'Amazon Prime',icon:'📦',amount:13,dueDay:5,status:'ok',color:'#f59e0b',cat:'subscription',repeat:'Monthly'},
+    {id:18,name:'Xbox Game Pass',icon:'🎮',amount:23,dueDay:7,status:'ok',color:'#107c10',cat:'subscription',repeat:'Monthly'},
+    {id:19,name:'Ring',icon:'🔔',amount:15,dueDay:23,status:'ok',color:'#6b7280',cat:'subscription',repeat:'Monthly'},
+    {id:20,name:'Amazon Music',icon:'🎵',amount:24.99,dueDay:9,status:'ok',color:'#00a8e1',cat:'subscription',repeat:'Monthly'},
+    {id:21,name:"Anika's Phone Plan",icon:'📱',amount:120,dueDay:1,status:'due',color:'#e879f9',cat:'utilities',repeat:'Monthly'},
+    {id:22,name:'Swimming',icon:'🏊',amount:54,dueDay:7,status:'ok',color:'#22d3ee',cat:'other',repeat:'Fortnightly'},
+    {id:23,name:'Pimpala',icon:'🏡',amount:140,dueDay:1,status:'ok',color:'#a3e635',cat:'other',repeat:'Quarterly'},
+    {id:24,name:'Goodlife Gym',icon:'💪',amount:15,dueDay:1,status:'ok',color:'#8b5cf6',cat:'other',repeat:'Weekly'},
+    {id:25,name:'Tae Kwon Do',icon:'🥋',amount:100,dueDay:1,status:'ok',color:'#f97316',cat:'other',repeat:'Monthly'},
+    {id:26,name:'Humm90 ⚠️',icon:'💳',amount:240,dueDay:1,status:'due',color:'#f87171',cat:'other',repeat:'Monthly'},
+    {id:27,name:'OSHC Fees',icon:'🎒',amount:50,dueDay:1,status:'ok',color:'#fb923c',cat:'school',repeat:'Weekly'},
+    {id:28,name:'ZIP Anika',icon:'💳',amount:80,dueDay:1,status:'ok',color:'#e879f9',cat:'other',repeat:'Weekly'},
+    {id:29,name:'ZIP Plus Hasib ⚠️',icon:'💳',amount:60,dueDay:1,status:'due',color:'#f87171',cat:'other',repeat:'Weekly'},
+    {id:30,name:'ZIP Money',icon:'💳',amount:150,dueDay:1,status:'ok',color:'#a78bfa',cat:'other',repeat:'Monthly'},
+    {id:31,name:'Plenti',icon:'🏦',amount:441.78,dueDay:29,status:'ok',color:'#5b9cf6',cat:'other',repeat:'Monthly'},
+    {id:32,name:'Superloop Internet — 14 Bikila Ct',icon:'🌐',amount:100,dueDay:2,status:'due',color:'#22d3ee',cat:'utilities',repeat:'Monthly'},
+    {id:33,name:'Fine (Anika)',icon:'⚠️',amount:100,dueDay:1,status:'ok',color:'#f87171',cat:'other',repeat:'Monthly'},
+    {id:34,name:"Hasib's Dhaka",icon:'🇧🇩',amount:200,dueDay:1,status:'ok',color:'#006a4e',cat:'other',repeat:'Weekly'},
+  ],
+  subs:[
+    {id:3,name:'YouTube Premium',icon:'▶️',price:40,cycle:'Monthly',active:true,color:'#f87171'},
+    {id:4,name:'Amazon Prime',icon:'📦',price:13,cycle:'Monthly',active:true,color:'#f59e0b'},
+    {id:12,name:'Prime Video',icon:'🎬',price:7.99,cycle:'Monthly',active:true,color:'#00a8e1'},
+    {id:5,name:'Amazon Music',icon:'🎵',price:24.99,cycle:'Monthly',active:true,color:'#00a8e1'},
+    {id:6,name:'Xbox Game Pass',icon:'🎮',price:23,cycle:'Monthly',active:true,color:'#107c10'},
+    {id:7,name:'Google Drive x2',icon:'🔷',price:30,cycle:'Monthly',active:true,color:'#4285f4'},
+    {id:8,name:'Ring',icon:'🔔',price:15,cycle:'Monthly',active:true,color:'#6b7280'},
+    {id:9,name:'Goodlife Gym',icon:'💪',price:15,cycle:'Weekly',active:true,color:'#8b5cf6'},
+    {id:10,name:'Rhee Taekwondo',icon:'🥋',price:100,cycle:'Monthly',active:true,color:'#f97316'},
+    {id:11,name:'iCloud',icon:'☁️',price:2.99,cycle:'Monthly',active:false,color:'#6b7280'},
+  ],
+  school:[
+    {id:4,name:'Zayyan',grade:'Primary',icon:'👦',termFee:145,paid:0,color:'#fb923c',nextDue:'Jun 1',cycle:'Every 3 months'},
+  ],
+  childcare:[
+    {id:1,name:'Zarifa',center:'Emali Early Learning Centre',icon:'👶',weeklyFee:388,paid:true,color:'#e879f9',nextDue:'May 9'},
+  ],
+  txns:[
+    {id:1218296856,name:'Prime Video',cat:'Subscriptions/Renewals',amount:7.99,type:'debit',date:'05-02',icon:'📺',over:false,account:'Hasib Westpac'},
+    {id:1218296858,name:'Transfer → Home',cat:'Transfer Between Accounts',amount:500,type:'debit',date:'04-30',icon:'🔄',over:false,account:'Hasib Westpac'},
+    {id:1218296859,name:'Western Union (Dhaka)',cat:'Services/Supplies',amount:200.99,type:'debit',date:'04-30',icon:'🇧🇩',over:false,account:'Hasib Westpac'},
+    {id:1218296860,name:'Afterpay',cat:'Buy Now Pay Later',amount:85.51,type:'debit',date:'04-30',icon:'💳',over:true,account:'Hasib Westpac'},
+    {id:1218296861,name:'ZIP Plus',cat:'Buy Now Pay Later',amount:60,type:'debit',date:'04-30',icon:'💳',over:true,account:'Hasib Westpac'},
+    {id:1218296863,name:'Goodlife Gym',cat:'Gyms & Fitness',amount:15.85,type:'debit',date:'04-30',icon:'💪',over:false,account:'Hasib Westpac'},
+    {id:1218296865,name:'Plenti Repayment',cat:'Loans',amount:441.78,type:'debit',date:'04-29',icon:'🏦',over:false,account:'Hasib Westpac'},
+    {id:1218296867,name:'Salary — RJE Global',cat:'Salary/Regular Income',amount:1237,type:'credit',date:'04-29',icon:'💰',over:false,account:'Hasib Westpac'},
+    {id:1218296870,name:'ZIP Plus',cat:'Buy Now Pay Later',amount:88,type:'debit',date:'04-24',icon:'💳',over:true,account:'Hasib Westpac'},
+    {id:1218296871,name:'ZIP Plus',cat:'Buy Now Pay Later',amount:60,type:'debit',date:'04-24',icon:'💳',over:true,account:'Hasib Westpac'},
+    {id:1218296873,name:'Western Union (Dhaka)',cat:'Services/Supplies',amount:200.99,type:'debit',date:'04-23',icon:'🇧🇩',over:false,account:'Hasib Westpac'},
+    {id:1218296875,name:'Afterpay',cat:'Buy Now Pay Later',amount:40,type:'debit',date:'04-23',icon:'💳',over:false,account:'Hasib Westpac'},
+    {id:1218296877,name:'Afterpay',cat:'Buy Now Pay Later',amount:19.72,type:'debit',date:'04-23',icon:'💳',over:false,account:'Hasib Westpac'},
+    {id:1218296878,name:'Afterpay',cat:'Buy Now Pay Later',amount:19.5,type:'debit',date:'04-23',icon:'💳',over:false,account:'Hasib Westpac'},
+    {id:1218296893,name:'Salary — RJE Global',cat:'Salary/Regular Income',amount:1237,type:'credit',date:'04-22',icon:'💰',over:false,account:'Hasib Westpac'},
+    {id:1218296896,name:"Dan Murphy's",cat:'Alcohol',amount:59.95,type:'debit',date:'04-20',icon:'🍺',over:false,account:'Hasib Westpac'},
+    {id:1218296914,name:'YouTube Premium',cat:'Subscriptions/Renewals',amount:39.99,type:'debit',date:'04-16',icon:'📺',over:false,account:'Hasib Westpac'},
+    {id:1218296910,name:'Western Union (Dhaka)',cat:'Services/Supplies',amount:200.99,type:'debit',date:'04-16',icon:'🇧🇩',over:false,account:'Hasib Westpac'},
+    {id:1218296912,name:'Afterpay',cat:'Buy Now Pay Later',amount:55.36,type:'debit',date:'04-16',icon:'💳',over:true,account:'Hasib Westpac'},
+    {id:1218296917,name:'Salary — RJE Global',cat:'Salary/Regular Income',amount:1237,type:'credit',date:'04-15',icon:'💰',over:false,account:'Hasib Westpac'},
+    {id:1218296918,name:'Facebook Ads',cat:'Services/Supplies',amount:19.99,type:'debit',date:'04-13',icon:'📘',over:false,account:'Hasib Westpac'},
+    {id:1218296920,name:'KFC',cat:'Takeaway & Snacks',amount:18.9,type:'debit',date:'04-13',icon:'🍗',over:false,account:'Hasib Westpac'},
+    {id:1218296925,name:'Western Union (Dhaka)',cat:'Services/Supplies',amount:200.99,type:'debit',date:'04-09',icon:'🇧🇩',over:false,account:'Hasib Westpac'},
+    {id:1218311486,name:'Plenti Interest',cat:'Other Expenses',amount:229.15,type:'debit',date:'04-29',icon:'⚠️',over:true,account:'Plenti'},
+    {id:1218311488,name:'Plenti Interest',cat:'Other Expenses',amount:185.24,type:'debit',date:'03-30',icon:'⚠️',over:true,account:'Plenti'},
+  ],
+  mortgage:{balance:714005.09,original:820000,rate:3.75,monthly:4568,weekly:1142,nextDue:'May 5',yearsLeft:25,owners:'Hasib & Anika'},
+  income:{
+    hasib:{weekly:1200,name:'Hasib'},
+    anika:{weekly:2500,name:'Anika'},
+  },
+  weeks:[{l:'W1',v:1413},{l:'W2',v:2890},{l:'W3',v:1820},{l:'W4',v:1640}],
+  budget:7500,
+  senders:[
+    {id:1,name:'Netflix',email:'noreply@netflix.com',icon:'🎬',cat:'streaming',on:true},
+    {id:2,name:'Spotify',email:'billing@spotify.com',icon:'🎵',cat:'streaming',on:true},
+    {id:3,name:'Disney+',email:'noreply@disneyplus.com',icon:'⭐',cat:'streaming',on:true},
+    {id:4,name:'Amazon Prime',email:'billing@amazon.com.au',icon:'📦',cat:'streaming',on:true},
+    {id:5,name:'Stan',email:'billing@stan.com.au',icon:'📺',cat:'streaming',on:false},
+    {id:30,name:'Xbox / Microsoft',email:'microsoft-noreply@microsoft.com',icon:'🎮',cat:'streaming',on:true},
+    {id:33,name:'Frollo Alerts',email:'contact@frollo.com.au',icon:'📊',cat:'other',on:true},
+    {id:34,name:'Frollo Notifications',email:'no-reply@frollo.com.au',icon:'🔔',cat:'other',on:true},
+    {id:6,name:'AGL Energy',email:'invoices@agl.com.au',icon:'⚡',cat:'utilities',on:true},
+    {id:7,name:'Origin Energy',email:'noreply@originenergy.com.au',icon:'🔥',cat:'utilities',on:true},
+    {id:8,name:'SA Water',email:'no-reply@notifications.sawater.com.au',icon:'💧',cat:'utilities',on:true},
+    {id:9,name:'SA Power Networks',email:'noreply@sapowernetworks.com.au',icon:'🔌',cat:'utilities',on:true},
+    {id:10,name:'Telstra',email:'no-reply@telstra.com',icon:'📡',cat:'telco',on:true},
+    {id:11,name:'Optus',email:'billing@optus.com.au',icon:'📶',cat:'telco',on:true},
+    {id:12,name:'TPG',email:'accounts@tpg.com.au',icon:'🌐',cat:'telco',on:false},
+    {id:13,name:'RAA Energy (Electricity)',email:'noreply@racsa.com.au',icon:'⚡',cat:'utilities',on:true},
+    {id:14,name:'Bupa Health',email:'billing@bupa.com.au',icon:'🏥',cat:'insurance',on:true},
+    {id:15,name:'NRMA',email:'insurance@nrma.com.au',icon:'🛡️',cat:'insurance',on:false},
+    {id:16,name:'CommBank',email:'statements@commbank.com.au',icon:'🏦',cat:'bank',on:true},
+    {id:17,name:'ANZ',email:'no-reply@anz.com.au',icon:'💳',cat:'bank',on:true},
+    {id:18,name:'Westpac',email:'noreply@westpac.com.au',icon:'💰',cat:'bank',on:false},
+    {id:19,name:'NAB',email:'noreply@nab.com.au',icon:'🏧',cat:'bank',on:false},
+    {id:20,name:'PayPal',email:'noreply@paypal.com',icon:'💳',cat:'shopping',on:true},
+    {id:21,name:'Google',email:'billing@google.com',icon:'🔷',cat:'shopping',on:true},
+    {id:22,name:'Apple',email:'no-reply@apple.com',icon:'🍎',cat:'shopping',on:true},
+    {id:23,name:'School Fees',email:'fees@school.sa.edu.au',icon:'🎒',cat:'school',on:true},
+    {id:24,name:'Qkr Canteen',email:'noreply@qkr.com.au',icon:'🍱',cat:'school',on:false},
+    {id:25,name:'Adelaide Council',email:'rates@cityofadelaide.com.au',icon:'🏛️',cat:'other',on:true},
+    {id:26,name:'Gym Membership',email:'billing@gym.com.au',icon:'💪',cat:'other',on:true},
+    {id:27,name:'Superloop',email:'noreply@superloop.com',icon:'🌐',cat:'telco',on:true},
+    {id:28,name:'Optus',email:'billing@optus.com.au',icon:'📱',cat:'telco',on:true},
+    {id:29,name:'Rhee Taekwondo',email:'info@rheetaekwondo.com.au',icon:'🥋',cat:'school',on:true},
+  ],
+  keywords:['amount due','payment due','your bill','invoice','statement ready','direct debit','please pay','total payable','overdue','account balance'],
+  scanResults:[
+    {id:1,sender:'AGL Energy',subject:'Your electricity bill is ready',amount:'$182.40',due:'May 8',status:'new'},
+    {id:2,sender:'SA Water',subject:'Your SA Water eBill for 14 Bikila Ct',amount:'$500',due:'May 1',status:'matched'},
+    {id:3,sender:'Superloop',subject:'Your Superloop Bill',amount:'$100',due:'May 2',status:'matched'},
+    {id:4,sender:'Netflix',subject:'Your Netflix membership',amount:'$17.99',due:'May 30',status:'matched'},
+    {id:5,sender:'Bupa Health',subject:'Health insurance premium notice',amount:'$218.50',due:'May 22',status:'new'},
+  ],
+  nid:200,
+  billFilter:'all'
+};
+
+// ── UTILS ─────────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const fmt = n => '$'+Number(n).toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});
+const daysUntil = d => { const n=new Date(); let t=new Date(n.getFullYear(),n.getMonth(),d); if(t<n)t.setMonth(t.getMonth()+1); return Math.ceil((t-n)/864e5); };
+const catLabel = {streaming:'Streaming',utilities:'Utilities',insurance:'Insurance',telco:'Telco',bank:'Bank',shopping:'Shopping',school:'School',other:'Other'};
+const catBadge = {streaming:'c-streaming',utilities:'c-utilities',insurance:'c-insurance',telco:'c-telco',bank:'c-bank',shopping:'c-shopping',school:'c-school',other:'c-other'};
+
+function toast(msg,type='success'){
+  const icons={success:'✅',warn:'⚠️',error:'🔴'};
+  const el=document.createElement('div');
+  el.className=`toast ${type}`;
+  el.innerHTML=`<span>${icons[type]}</span><span>${msg}</span>`;
+  $('toasts').appendChild(el);
+  setTimeout(()=>el.remove(),3500);
+}
+
+// ── NAV ───────────────────────────────────────────────────────────
+document.querySelectorAll('.nav-item[data-tab]').forEach(el=>{
+  el.addEventListener('click',()=>{
+    S.tab=el.dataset.tab;
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+    el.classList.add('active');
+    const titles={dashboard:'Dashboard',bills:'Upcoming Bills',transactions:'Bank Transactions',school:'School Fees',mortgage:'Mortgage',subscriptions:'Subscriptions',reminders:'Reminders',gmail:'Gmail Bill Alerts',csvimport:'Import Bank CSV'};
+    $('page-title').textContent=titles[S.tab]||'';
+    render();
+  });
+});
+
+function openModal(){$('modal').classList.add('open');$('bill-date').value=new Date().toISOString().split('T')[0];}
+function closeModal(){$('modal').classList.remove('open');}
+function addBill(){
+  const name=$('bill-name').value.trim(), amount=parseFloat($('bill-amount').value), date=$('bill-date').value, cat=$('bill-cat').value, repeat=$('bill-repeat').value;
+  if(!name||!amount||!date){toast('Fill all fields','warn');return;}
+  const icons={utilities:'🔌',insurance:'🛡️',subscription:'📺',school:'🎒',mortgage:'🏦',other:'📦'};
+  S.bills.push({id:Date.now(),name,icon:icons[cat]||'📦',amount,dueDay:new Date(date).getDate(),status:'ok',color:'#9ca3af',cat,repeat});
+  closeModal();toast(`${name} added ✓`,'success');render();
+}
+function showAlertBanner(){
+  if(!document.getElementById('abanner')){
+    const d=document.createElement('div');d.id='abanner';d.className='alert-banner';
+    d.innerHTML=`<span style="font-size:20px">🚨</span><div style="flex:1"><div style="font-weight:600;color:var(--danger);font-size:13px">4 Alerts from Frollo Data</div><div style="font-size:12px;color:var(--muted2);margin-top:2px">• Afterpay/ZIP: $2,011 in April  • Plenti interest: $694  • Zayyan fees Jun 1  • SA Water overdue</div></div><span style="color:var(--muted);cursor:pointer;font-size:18px" onclick="this.parentElement.remove()">×</span>`;
+    $('main-content').prepend(d);
+  }
+}
+
+// ── GMAIL ACTIONS ─────────────────────────────────────────────────
+function toggleSender(id){const s=S.senders.find(x=>x.id===id);if(s){s.on=!s.on;toast(`${s.name} ${s.on?'enabled':'disabled'}`,'success');render();}}
+function deleteSender(id){
+  const s=S.senders.find(x=>x.id===id);
+  if(s&&confirm(`Remove ${s.name}?`)){S.senders=S.senders.filter(x=>x.id!==id);toast(`${s.name} removed`,'warn');render();}
+}
+function addSender(){
+  const name=$('ns-name').value.trim(), email=$('ns-email').value.trim(), cat=$('ns-cat').value, icon=$('ns-icon').value.trim()||'📧';
+  if(!name||!email){toast('Name and email required','warn');return;}
+  if(!email.includes('@')){toast('Enter a valid email','warn');return;}
+  S.senders.push({id:S.nid++,name,email,icon,cat,on:true});
+  $('ns-name').value='';$('ns-email').value='';$('ns-icon').value='';
+  toast(`${name} added to watch list ✓`,'success');render();
+}
+function removeKw(kw){S.keywords=S.keywords.filter(k=>k!==kw);toast(`"${kw}" removed`,'warn');render();}
+function addKw(){
+  const inp=$('new-kw'), kw=inp.value.trim().toLowerCase();
+  if(!kw){toast('Enter a keyword','warn');return;}
+  if(S.keywords.includes(kw)){toast('Already in list','warn');return;}
+  S.keywords.push(kw);inp.value='';toast(`"${kw}" added ✓`,'success');render();
+}
+function addKwDirect(kw){if(!S.keywords.includes(kw)){S.keywords.push(kw);toast(`"${kw}" added ✓`,'success');render();}}
+function toggleGmail(){
+  S.gmailOn=!S.gmailOn;
+  if(S.gmailOn){toast('Gmail connected! Scanning...','success');setTimeout(()=>toast('Found 4 new bill emails 📧','warn'),2000);}
+  else toast('Gmail disconnected','warn');
+  render();
+}
+function runScan(){toast('Scanning Gmail inbox...','success');setTimeout(()=>toast('✅ Scan done — 4 bills detected','success'),1800);}
+function addToBills(id){
+  const r=S.scanResults.find(x=>x.id===id);
+  if(r){r.status='matched';toast(`${r.sender} added to bills ✓`,'success');render();}
+}
+function copyScript(){
+  navigator.clipboard.writeText(buildScript()).then(()=>{
+    const b=$('copybtn');b.textContent='✓ Copied!';b.classList.add('done');
+    setTimeout(()=>{b.textContent='Copy Code';b.classList.remove('done');},2500);
+  });
+}
+function buildScript(){
+  const senders=S.senders.filter(s=>s.on).map(s=>`  '${s.email}'`).join(',\n');
+  const kws=S.keywords.map(k=>`  '${k}'`).join(',\n');
+  return `// ═══════════════════════════════════════════════════════
+// HomeFinance — Gmail Bill Scanner
+// Auto-generated: ${new Date().toLocaleDateString('en-AU')}
+// Paste into: script.google.com → New Project → Run createDailyTrigger()
+// ═══════════════════════════════════════════════════════
+
+const SENDERS = [
+${senders}
+];
+
+const KEYWORDS = [
+${kws}
+];
+
+// Get a free webhook URL at pipedream.com or webhook.site
+const DASHBOARD_WEBHOOK = 'YOUR_WEBHOOK_URL_HERE';
+
+function scanBillEmails() {
+  const query = '(' + SENDERS.map(s => 'from:' + s).join(' OR ') + ') newer_than:7d';
+  const threads = GmailApp.search(query, 0, 30);
+  const bills = [];
+
+  threads.forEach(function(thread) {
+    const msg = thread.getMessages()[0];
+    const subject = msg.getSubject();
+    const body = msg.getPlainBody().substring(0, 3000);
+    const from = msg.getFrom();
+    const date = msg.getDate();
+
+    const hasKeyword = KEYWORDS.some(function(kw) {
+      return body.toLowerCase().includes(kw) || subject.toLowerCase().includes(kw);
+    });
+
+    const amounts = body.match(/\\$[\\d,]+\\.?\\d{0,2}/g) || [];
+    const dueDates = body.match(
+      /due\\s+(?:on|by|date)?:?\\s*(\\d{1,2}[\\/\\-]\\d{1,2}[\\/\\-]\\d{2,4}|\\w+ \\d{1,2},? \\d{4})/gi
+    ) || [];
+
+    if (hasKeyword && amounts.length > 0) {
+      bills.push({
+        name: subject,
+        from: from,
+        amount: amounts[0],
+        dueDate: dueDates[0] || 'Check email',
+        detectedAt: date.toISOString()
+      });
+    }
+  });
+
+  if (bills.length > 0 && DASHBOARD_WEBHOOK !== 'YOUR_WEBHOOK_URL_HERE') {
+    UrlFetchApp.fetch(DASHBOARD_WEBHOOK, {
+      method: 'POST',
+      contentType: 'application/json',
+      payload: JSON.stringify({ source: 'gmail-scanner', bills: bills })
+    });
+  }
+
+  Logger.log('Bills found: ' + bills.length);
+  Logger.log(JSON.stringify(bills, null, 2));
+  return bills;
+}
+
+// Run this ONCE to set up daily 8am scanning
+function createDailyTrigger() {
+  ScriptApp.getProjectTriggers().forEach(function(t) { ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('scanBillEmails').timeBased().everyDays(1).atHour(8).create();
+  Logger.log('Daily 8am trigger created ✓');
+}`;
+}
+
+// ── GMAIL SETTINGS RENDER ─────────────────────────────────────────
+function renderGmail(){
+  const grouped={};
+  S.senders.forEach(s=>{ if(!grouped[s.cat])grouped[s.cat]=[]; grouped[s.cat].push(s); });
+  const totalOn=S.senders.filter(s=>s.on).length;
+  const newCount=S.scanResults.filter(r=>r.status==='new').length;
+
+  return `<div class="settings-layout">
+  <!-- LEFT NAV -->
+  <div>
+    <div class="settings-sidebar-nav">
+      <div class="set-nav ${S.stab==='senders'?'active':''}" onclick="S.stab='senders';render()">📬 Email Senders <span class="set-nav-badge">${totalOn}</span></div>
+      <div class="set-nav ${S.stab==='keywords'?'active':''}" onclick="S.stab='keywords';render()">🔍 Keywords <span class="set-nav-badge">${S.keywords.length}</span></div>
+      <div class="set-nav ${S.stab==='scan'?'active':''}" onclick="S.stab='scan';render()">📥 Scan Results <span class="set-nav-badge hot">${newCount}</span></div>
+      <div class="set-nav ${S.stab==='script'?'active':''}" onclick="S.stab='script';render()">⚙️ Apps Script</div>
+    </div>
+
+    <div class="gmail-status-box">
+      <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Gmail Status</div>
+      <div style="display:flex;align-items:center">
+        <span class="status-dot ${S.gmailOn?'on':'off'}"></span>
+        <span style="font-size:12px;font-weight:500">${S.gmailOn?'Connected':'Not connected'}</span>
+      </div>
+      <button class="btn-gmail ${S.gmailOn?'disconnect':'connect'}" onclick="toggleGmail()">${S.gmailOn?'Disconnect Gmail':'Connect Gmail'}</button>
+      ${S.gmailOn?`<button class="btn-gmail scan" onclick="runScan()" style="margin-top:6px">🔄 Scan Now</button>`:''}
+    </div>
+
+    <div class="howto-box">
+      <div style="font-size:11px;color:var(--accent3);font-weight:600;margin-bottom:6px">📖 Setup Guide</div>
+      <div style="font-size:10px;color:var(--muted2);line-height:1.8">1. Add sender emails below<br>2. Tune keywords<br>3. Copy Apps Script code<br>4. Paste → script.google.com<br>5. Run createDailyTrigger()<br>6. Bills detected at 8am daily ✓</div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div>
+  ${S.stab==='senders'?`
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">📬 Gmail Sender Watch List</span>
+        <span style="font-size:11px;color:var(--muted)">${totalOn} of ${S.senders.length} active · hover card to delete</span>
+      </div>
+      <div style="background:rgba(91,156,246,.06);border:1px solid rgba(91,156,246,.2);border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:16px;font-size:12px;color:var(--muted2)">
+        Toggle senders on/off with the switch. The Gmail scanner only watches <strong style="color:var(--text)">enabled</strong> senders. Add any biller using the form below.
+      </div>
+
+      <!-- ADD FORM -->
+      <div class="add-form">
+        <div class="add-form-title">+ Add New Sender</div>
+        <div class="fg4">
+          <div><label class="form-label">Biller Name</label><input class="fi" id="ns-name" placeholder="e.g. SA Water"/></div>
+          <div><label class="form-label">Email Address</label><input class="fi" id="ns-email" placeholder="billing@company.com.au"/></div>
+          <div><label class="form-label">Category</label>
+            <select class="fi fi-sel" id="ns-cat">
+              <option value="utilities">⚡ Utilities</option><option value="streaming">🎬 Streaming</option>
+              <option value="insurance">🛡️ Insurance</option><option value="telco">📡 Telco</option>
+              <option value="bank">🏦 Bank</option><option value="school">🎒 School</option>
+              <option value="shopping">🛒 Shopping</option><option value="other">📦 Other</option>
+            </select>
+          </div>
+          <div><label class="form-label">Icon</label><div style="display:flex;gap:6px"><input class="fi" id="ns-icon" placeholder="📧" style="text-align:center;font-size:16px"/><button class="btn-do" onclick="addSender()">Add</button></div></div>
+        </div>
+      </div>
+
+      <!-- GROUPED SENDERS -->
+      ${Object.entries(grouped).map(([cat,senders])=>`
+        <div class="sender-section-title">${catLabel[cat]||cat} <span style="font-size:10px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">${senders.filter(s=>s.on).length}/${senders.length} on</span></div>
+        <div class="sender-grid" style="margin-bottom:4px">
+          ${senders.map(s=>`
+            <div class="sender-card ${s.on?'on':''}">
+              <div class="sender-icon" style="background:${s.on?'rgba(110,231,183,.08)':'var(--surface3)'}">${s.icon}</div>
+              <div class="sender-info">
+                <div class="sender-name">${s.name}</div>
+                <div class="sender-email">${s.email}</div>
+                <span class="sender-cat-badge ${catBadge[s.cat]||'c-other'}">${catLabel[s.cat]||s.cat}</span>
+              </div>
+              <div class="sender-toggle ${s.on?'on':'off'}" onclick="toggleSender(${s.id})"></div>
+              <span class="del-btn" onclick="deleteSender(${s.id})">×</span>
+            </div>`).join('')}
+        </div>`).join('')}
+    </div>
+  `:S.stab==='keywords'?`
+    <div class="card">
+      <div class="card-header"><span class="card-title">🔍 Bill Detection Keywords</span><span style="font-size:11px;color:var(--muted)">${S.keywords.length} active</span></div>
+      <div style="background:rgba(240,192,64,.06);border:1px solid rgba(240,192,64,.2);border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:16px;font-size:12px;color:var(--muted2)">
+        If a sender email contains a keyword <strong style="color:var(--text)">and</strong> a dollar amount, it's flagged as a bill. More keywords = better detection accuracy.
+      </div>
+      <div class="kw-grid">
+        ${S.keywords.map(kw=>`<div class="kw-tag"><span>${kw}</span><span class="kw-x" onclick="removeKw('${kw.replace(/'/g,"\\'")}')">×</span></div>`).join('')}
+      </div>
+      <div class="kw-add">
+        <input class="fi" id="new-kw" placeholder="Add keyword..." style="flex:1" onkeydown="if(event.key==='Enter')addKw()"/>
+        <button class="btn-do" style="width:80px" onclick="addKw()">+ Add</button>
+      </div>
+      <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
+        <div style="font-size:12px;font-weight:600;color:var(--muted2);margin-bottom:10px">💡 Suggested — click to add</div>
+        <div class="kw-suggest">
+          ${['final notice','overdue','auto-renewal','will be debited','charged to','payment confirmation','tax invoice','receipt','renewal notice','reminder'].filter(k=>!S.keywords.includes(k)).map(k=>`<div class="kw-chip" onclick="addKwDirect('${k}')">+ ${k}</div>`).join('')}
+        </div>
+      </div>
+    </div>
+  `:S.stab==='scan'?`
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">📥 Recent Scan Results</span>
+        <button onclick="runScan()" style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:6px 14px;font-size:11px;color:var(--muted2);cursor:pointer;font-family:'Sora',sans-serif">${S.gmailOn?'🔄 Scan Now':'⚠ Connect Gmail first'}</button>
+      </div>
+      <div style="font-size:12px;color:var(--muted2);margin-bottom:16px">Bills detected in the last 7 days. Green = matched to existing bill, Yellow = new bill found.</div>
+      ${S.scanResults.map(r=>`
+        <div class="scan-item ${r.status==='new'?'newbill':''}">
+          <span class="scan-badge ${r.status}">${r.status==='new'?'New Bill':r.status==='matched'?'Matched':'Ignored'}</span>
+          <div style="flex:1">
+            <div style="font-size:13px;font-weight:500">${r.sender}</div>
+            <div style="font-size:11px;color:var(--muted2);margin-top:2px">${r.subject}</div>
+          </div>
+          <div style="text-align:right;flex-shrink:0;min-width:90px">
+            ${r.amount?`<div style="font-family:'DM Mono',monospace;font-size:14px;color:var(--accent)">${r.amount}</div>`:'<div style="font-size:11px;color:var(--muted)">No amount</div>'}
+            ${r.due?`<div style="font-size:10px;color:var(--muted);margin-top:2px">Due ${r.due}</div>`:''}
+            ${r.status==='new'&&r.amount?`<button onclick="addToBills(${r.id})" style="margin-top:6px;background:rgba(240,192,64,.12);border:1px solid rgba(240,192,64,.3);border-radius:6px;padding:3px 10px;font-size:10px;color:var(--accent);cursor:pointer;font-family:'Sora',sans-serif;font-weight:600">+ Add to Bills</button>`:''}
+          </div>
+        </div>`).join('')}
+      <div style="margin-top:14px;padding:12px;background:var(--surface2);border-radius:var(--radius-sm);font-size:11px;color:var(--muted2);text-align:center">
+        ${S.gmailOn?'✅ Connected — auto-scans daily at 8:00 AM':'⚠️ Connect Gmail above to enable live scanning'}
+      </div>
+    </div>
+  `:`
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">⚙️ Google Apps Script</span>
+        <button class="btn-copy" id="copybtn" onclick="copyScript()">Copy Code</button>
+      </div>
+      <div style="background:var(--surface2);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:14px;font-size:12px;color:var(--muted2)">
+        <strong style="color:var(--text)">3-step setup:</strong>
+        &nbsp;<span style="color:var(--accent3)">①</span> Copy code below
+        &nbsp;<span style="color:var(--accent3)">②</span> Go to <a href="https://script.google.com" target="_blank" style="color:var(--accent3)">script.google.com</a> → New Project → Paste
+        &nbsp;<span style="color:var(--accent3)">③</span> Run <code style="background:var(--surface3);padding:1px 6px;border-radius:4px;font-family:'DM Mono',monospace">createDailyTrigger()</code>
+      </div>
+      <div style="background:rgba(240,192,64,.05);border:1px solid rgba(240,192,64,.15);border-radius:var(--radius-sm);padding:9px 14px;margin-bottom:14px;font-size:11px;color:var(--muted2)">
+        ✨ Script auto-updates when you change senders or keywords above — just re-copy and paste.
+        Currently watching <strong style="color:var(--accent)">${S.senders.filter(s=>s.on).length} senders</strong> with <strong style="color:var(--accent)">${S.keywords.length} keywords</strong>.
+      </div>
+      <div style="font-size:11px;color:var(--muted2);margin-bottom:8px">gmail-bill-scanner.gs</div>
+      <div class="script-box" id="scriptbox">${buildScript().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>
+    </div>
+  `}
+  </div>
+  </div>`;
+}
+
+// ── DASHBOARD ──────────────────────────────────────────────────────
+function renderDashboard(){
+  const tBills=S.bills.reduce((a,b)=>a+b.amount,0);
+  const tSubs=S.subs.filter(s=>s.active).reduce((a,s)=>a+s.price,0);
+  const tSchool=S.school.reduce((a,s)=>a+(s.termFee-s.paid),0);
+  const dueSoon=S.bills.filter(b=>b.status==='due'||b.status==='soon').length;
+  const maxW=Math.max(...S.weeks.map(w=>w.v));
+  const spentT=S.weeks.reduce((a,w)=>a+w.v,0);
+  const wkIncome = S.income.hasib.weekly + S.income.anika.weekly;
+  const moIncome = Math.round(wkIncome * 52 / 12);
+  const moBills = S.bills.reduce((a,b)=>{
+    const m = b.repeat==='Weekly'?b.amount*52/12:b.repeat==='Fortnightly'?b.amount*26/12:b.repeat==='Quarterly'?b.amount/3:b.repeat==='Monthly'?b.amount:0;
+    return a+m;
+  },0);
+  const leftover = moIncome - moBills;
+  return `
+  <!-- Income Banner -->
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:linear-gradient(135deg,rgba(91,156,246,.07),rgba(110,231,183,.04));border:1px solid rgba(91,156,246,.18);border-radius:var(--radius);padding:18px 24px;margin-bottom:20px;gap:0">
+    <div style="padding-right:20px">
+      <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:6px">👨 Hasib Weekly</div>
+      <div style="font-family:'DM Serif Display',serif;font-size:26px;color:var(--accent3)">${fmt(S.income.hasib.weekly)}</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:3px">${fmt(Math.round(S.income.hasib.weekly*52/12))} / month</div>
+    </div>
+    <div style="padding:0 20px;border-left:1px solid var(--border)">
+      <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:6px">👩 Anika Weekly</div>
+      <div style="font-family:'DM Serif Display',serif;font-size:26px;color:var(--accent4)">${fmt(S.income.anika.weekly)}</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:3px">${fmt(Math.round(S.income.anika.weekly*52/12))} / month</div>
+    </div>
+    <div style="padding:0 20px;border-left:1px solid var(--border)">
+      <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:6px">💰 Combined Weekly</div>
+      <div style="font-family:'DM Serif Display',serif;font-size:26px;color:var(--accent)">${fmt(wkIncome)}</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:3px">Hasib + Anika</div>
+    </div>
+    <div style="padding-left:20px;border-left:1px solid var(--border)">
+      <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:6px">📅 Combined Monthly</div>
+      <div style="font-family:'DM Serif Display',serif;font-size:26px;color:var(--accent)">${fmt(moIncome)}</div>
+      <div style="font-size:11px;margin-top:3px;color:${leftover>0?'var(--accent4)':'var(--danger)'}">
+        ${leftover>0?'✓ '+fmt(Math.round(leftover))+' left after bills':'⚠ Over by '+fmt(Math.round(Math.abs(leftover)))}
+      </div>
+    </div>
+  </div>
+  <div class="kpi-row">
+    <div class="kpi-card" onclick="S.tab='bills';S.billFilter='soon';document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));document.querySelector('[data-tab=bills]').classList.add('active');document.getElementById('page-title').textContent='Upcoming Bills';render()" style="cursor:pointer" title="Click to see due soon bills"><div class="kpi-label">Monthly Bills</div><div class="kpi-value">${fmt(Math.round(moBills))}</div><div class="kpi-sub">${S.bills.length} bills tracked</div><div class="kpi-badge down">▲ ${dueSoon} due soon</div></div>
+    <div class="kpi-card"><div class="kpi-label">Subscriptions</div><div class="kpi-value">${fmt(tSubs)}</div><div class="kpi-sub">${S.subs.filter(s=>s.active).length} active</div><div class="kpi-badge up">✓ Running</div></div>
+    <div class="kpi-card"><div class="kpi-label">Mortgage</div><div class="kpi-value">${fmt(S.mortgage.monthly)}</div><div class="kpi-sub">${fmt(S.mortgage.weekly)}/wk · Due ${S.mortgage.nextDue}</div><div class="kpi-badge up">On track</div></div>
+    <div class="kpi-card"><div class="kpi-label">School & Childcare</div><div class="kpi-value">${fmt(tSchool+S.childcare.reduce((a,c)=>a+c.weeklyFee*52/12,0)|0)}</div><div class="kpi-sub">Zayyan · Zarifa</div><div class="kpi-badge down">⚠ term due</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header"><span class="card-title">⚡ Upcoming Bills</span><span class="card-action" onclick="S.tab='bills';document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));document.querySelector('[data-tab=bills]').classList.add('active');document.getElementById('page-title').textContent='Upcoming Bills';render()">View all →</span></div>
+      ${S.bills.slice(0,5).map(b=>{const d=daysUntil(b.dueDay);return`<div class="bill-item"><div class="bill-icon" style="background:${b.color}22">${b.icon}</div><div class="bill-info"><div class="bill-name">${b.name}</div><div class="bill-due">Due ${String(b.dueDay).padStart(2,'0')} May · ${b.repeat}</div></div><div class="bill-amount" style="color:${b.color}">${fmt(b.amount)}</div><span class="bill-status status-${b.status}">${b.status==='due'?'Overdue':b.status==='soon'?d+'d left':'On track'}</span></div>`;}).join('')}
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">🏦 Mortgage</span><span class="card-action">Details →</span></div>
+      <div style="text-align:center;padding:10px 0 14px">
+        <div class="mortgage-donut"><svg class="donut-svg" viewBox="0 0 120 120" width="120" height="120"><circle cx="60" cy="60" r="50" fill="none" stroke="#1a1e28" stroke-width="12"/><circle cx="60" cy="60" r="50" fill="none" stroke="#5b9cf6" stroke-width="12" stroke-dasharray="${Math.round(2*Math.PI*50*(1-S.mortgage.balance/S.mortgage.original))} ${Math.round(2*Math.PI*50)}" stroke-linecap="round"/><text x="60" y="55" text-anchor="middle" fill="#9ca3af" font-size="11" font-family="Sora">Remaining</text><text x="60" y="72" text-anchor="middle" fill="#5b9cf6" font-size="13" font-family="DM Mono,monospace">${Math.round(S.mortgage.balance/S.mortgage.original*100)}%</text></svg></div>
+        <div style="font-family:'DM Serif Display',serif;font-size:32px;color:var(--accent3)">${fmt(S.mortgage.balance)}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px">${S.mortgage.rate}% · ${S.mortgage.owners}</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="mstat"><div class="mstat-val" style="color:var(--accent)">${fmt(S.mortgage.weekly)}</div><div class="mstat-label">Weekly Pay</div></div>
+        <div class="mstat"><div class="mstat-val" style="color:var(--accent3)">${fmt(S.mortgage.monthly)}</div><div class="mstat-label">Monthly Pay</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-header"><span class="card-title">📊 Weekly Spending</span><span style="font-size:11px;color:var(--muted)">Budget: ${fmt(S.budget)}</span></div>
+      <div class="spend-chart">${S.weeks.map((w,i)=>{const pct=Math.round(w.v/maxW*100);return`<div class="spend-bar-wrap"><div style="font-size:9px;color:var(--muted2);font-family:'DM Mono',monospace">${w.v>999?'$'+(w.v/1000).toFixed(1)+'k':'$'+w.v}</div><div class="spend-bar ${i===3?'accent':''} ${w.v>S.budget/4?'over':''}" style="height:${pct}%"></div><div style="font-size:9px;color:var(--muted)">${w.l}</div></div>`;}).join('')}</div>
+      <div style="margin-top:12px;font-size:11px;color:var(--muted)">Total: <span style="color:var(--accent);font-family:'DM Mono',monospace">${fmt(spentT)}</span> <span style="background:rgba(248,113,113,.12);color:var(--danger);padding:2px 8px;border-radius:99px;font-size:10px;margin-left:6px">${Math.round(spentT/S.budget*100)}%</span></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">🔄 Subscriptions</span><span class="card-action" onclick="S.tab='subscriptions';document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));document.querySelector('[data-tab=subscriptions]').classList.add('active');document.getElementById('page-title').textContent='Subscriptions';render()">Manage →</span></div>
+      ${S.subs.slice(0,4).map(s=>`<div class="sub-item"><div style="width:32px;height:32px;border-radius:8px;background:${s.color}22;display:flex;align-items:center;justify-content:center;font-size:16px">${s.icon}</div><div style="flex:1;margin-left:2px"><div style="font-size:12px;font-weight:500">${s.name}</div><div style="font-size:10px;color:var(--muted)">${s.cycle}</div></div><div style="font-family:'DM Mono',monospace;font-size:12px;color:${s.active?s.color:'var(--muted)'};margin-right:8px">${fmt(s.price)}</div><div class="sub-toggle ${s.active?'':'off'}" onclick="toggleSub(${s.id})"></div></div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">🎒 Kids & Childcare</span><span class="card-action">Details →</span></div>
+      ${S.school.map(s=>{const pct=Math.round(s.paid/s.termFee*100);return`<div class="school-item"><div class="child-avatar" style="background:${s.color}22;color:${s.color}">${s.icon}</div><div style="flex:1"><div style="font-size:12px;font-weight:500">${s.name} <span style="font-size:10px;color:var(--muted)">${s.grade}</span></div><div style="font-size:10px;color:var(--muted)">Due: ${s.nextDue}</div><div style="height:3px;background:var(--surface3);border-radius:99px;margin-top:5px"><div style="height:3px;width:${pct}%;background:${s.color};border-radius:99px"></div></div></div><div style="text-align:right"><div style="font-family:'DM Mono',monospace;font-size:12px;color:${s.color}">${fmt(s.termFee-s.paid)}</div></div></div>`;}).join('')}
+      ${S.childcare.map(c=>`<div class="school-item"><div class="child-avatar" style="background:${c.color}22;color:${c.color}">${c.icon}</div><div style="flex:1"><div style="font-size:12px;font-weight:500">${c.name} <span style="font-size:10px;color:var(--muted)">Childcare</span></div><div style="font-size:10px;color:var(--muted)">Weekly · Due ${c.nextDue}</div></div><div style="text-align:right"><div style="font-family:'DM Mono',monospace;font-size:12px;color:${c.color}">${fmt(c.weeklyFee)}/wk</div><div style="font-size:9px;padding:1px 6px;border-radius:99px;margin-top:3px;${c.paid?'background:rgba(110,231,183,.12);color:var(--accent4)':'background:rgba(248,113,113,.12);color:var(--danger)'}">${c.paid?'Paid':'Due'}</div></div></div>`).join('')}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><span class="card-title">💳 Recent Transactions</span><span class="card-action" onclick="S.tab='transactions';document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));document.querySelector('[data-tab=transactions]').classList.add('active');document.getElementById('page-title').textContent='Bank Transactions';render()">View all →</span></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0">
+      ${S.txns.slice(0,6).map(t=>`<div class="tx-item"><div class="tx-icon">${t.icon}</div><div class="tx-info"><div class="tx-name">${t.name}${t.over?' <span style="font-size:9px;background:rgba(248,113,113,.15);color:var(--danger);padding:1px 5px;border-radius:99px">Over</span>':''}</div><div class="tx-cat">${t.cat}</div></div><div><div class="tx-amount ${t.type==='credit'?'credit':t.over?'oversp':''}">${t.type==='credit'?'+':'-'}${fmt(t.amount)}</div><div style="font-size:10px;color:var(--muted);text-align:right">${t.date}</div></div></div>`).join('')}
+    </div>
+  </div>
+
+  <!-- ═══ OVERSPEND + SAVINGS SECTION ═══ -->
+  <div style="margin-top:8px;margin-bottom:6px;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;font-weight:600;padding:8px 0">💡 Where You Overspend & How To Save</div>
+
+  <!-- Overspend breakdown -->
+  <div class="grid-2" style="margin-bottom:20px">
+    <div class="card" style="border-color:rgba(248,113,113,.2)">
+      <div class="card-header">
+        <span class="card-title" style="color:var(--danger)">🚨 Where Money Leaks</span>
+        <span style="font-size:11px;color:var(--muted)">Based on your transactions</span>
+      </div>
+      ${[
+        {cat:'Afterpay',icon:'💳',amount:422,budget:100,tip:'10+ charges in one day detected'},
+        {cat:'ZIP Plus',icon:'💳',amount:188,budget:60,tip:'Interest accruing ~$900 balance'},
+        {cat:'Dhaka (Weekly)',icon:'🇧🇩',amount:804,budget:804,tip:'$201/wk — consistent, budget for it'},
+        {cat:'Dining Out',icon:'🍽️',amount:163,budget:80,tip:'KFC, DoorDash, restaurants this month'},
+        {cat:'Plenti Repayment',icon:'🏦',amount:442,budget:442,tip:'Loan repayment — on track'},
+        {cat:'Subscriptions',icon:'📺',amount:263,budget:150,tip:'14 active services running'},
+      ].map(item=>{
+        const over = item.amount > item.budget;
+        const pct = Math.min(100, Math.round(item.amount/item.budget*100));
+        const barColor = item.amount > item.budget*1.5 ? 'var(--danger)' : item.amount > item.budget ? 'var(--accent)' : 'var(--accent4)';
+        return `<div style="margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+            <span style="font-size:12px;font-weight:500">${item.icon} ${item.cat}</span>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-family:'DM Mono',monospace;font-size:12px;color:${barColor}">${fmt(item.amount)}</span>
+              ${over&&item.cat!=='Dhaka (Weekly)'&&item.cat!=='Plenti Repayment'?`<span style="font-size:9px;background:rgba(248,113,113,.15);color:var(--danger);padding:2px 7px;border-radius:99px;font-weight:600">OVER</span>`:''}
+            </div>
+          </div>
+          <div style="height:6px;background:var(--surface3);border-radius:99px;overflow:hidden;margin-bottom:4px">
+            <div style="height:6px;width:${Math.min(pct,100)}%;background:${barColor};border-radius:99px;transition:width .6s"></div>
+          </div>
+          <div style="font-size:10px;color:var(--muted)">${item.tip}</div>
+        </div>`;
+      }).join('')}
+    </div>
+
+    <!-- Savings tips -->
+    <div class="card" style="border-color:rgba(110,231,183,.15)">
+      <div class="card-header">
+        <span class="card-title" style="color:var(--accent4)">✅ How To Save Money</span>
+        <span style="font-size:11px;color:var(--muted)">Personalised tips</span>
+      </div>
+      ${[
+        {priority:'high', saving:'~$200/mo', icon:'💳', title:'Stop Afterpay impulse buying', desc:'You had 10+ Afterpay charges in a single day. Set a rule: max 2 Afterpay purchases per week. Saves ~$200/month.', action:'Review Afterpay'},
+        {priority:'high', saving:'~$150/mo', icon:'📺', title:'Cut 3–4 subscriptions', desc:'You have 14 active services at $263/mo. Netflix + YouTube covers most streaming. Pause Disney+, iCloud, and Amazon Music.', action:'Manage Subscriptions'},
+        {priority:'high', saving:'~$100/mo', icon:'💳', title:'Pay off ZIP Plus fast', desc:'ZIP Plus is charging weekly and accruing ~$900 in balance. Pay it off first — interest is costing more than the purchases.', action:'View Bills'},
+        {priority:'med', saving:'~$80/mo', icon:'🍽️', title:'Reduce dining & takeaway', desc:'KFC, DoorDash, restaurants add up fast. Cook at home 3 extra nights/week. Saves ~$80/month easily.', action:'Track Spending'},
+        {priority:'med', saving:'~$60/mo', icon:'🎮', title:'Review Facebook & Xbox', desc:'Facebook Ads ($20) and Xbox Game Pass ($36) — confirm both are still being used regularly.', action:'Manage Subscriptions'},
+        {priority:'low', saving:'~$50/mo', icon:'⚡', title:'Investigate AGL March spike', desc:'Your AGL bill jumped to $317 in March vs $85 average. Check for a meter read error or unusual usage.', action:'View Bills'},
+      ].map(tip=>`
+        <div style="display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)">
+          <div style="width:36px;height:36px;border-radius:10px;background:${tip.priority==='high'?'rgba(248,113,113,.12)':tip.priority==='med'?'rgba(240,192,64,.1)':'rgba(110,231,183,.08)'};display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">${tip.icon}</div>
+          <div style="flex:1">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
+              <span style="font-size:12px;font-weight:600;color:var(--text)">${tip.title}</span>
+              <span style="font-size:11px;font-family:'DM Mono',monospace;color:var(--accent4);font-weight:600">${tip.saving}</span>
+            </div>
+            <div style="font-size:11px;color:var(--muted2);line-height:1.5;margin-bottom:5px">${tip.desc}</div>
+            <span onclick="S.tab='${tip.action==='Manage Subscriptions'?'subscriptions':tip.action==='View Bills'?'bills':'transactions'}';document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));document.querySelector('[data-tab=${tip.action==='Manage Subscriptions'?'subscriptions':tip.action==='View Bills'?'bills':'transactions'}]').classList.add('active');document.getElementById('page-title').textContent='${tip.action}';render()" style="font-size:10px;color:var(--accent3);cursor:pointer;border:1px solid rgba(91,156,246,.3);padding:2px 8px;border-radius:99px">${tip.action} →</span>
+          </div>
+        </div>`).join('')}
+
+      <!-- Total potential savings -->
+      <div style="margin-top:14px;padding:14px;background:rgba(110,231,183,.06);border:1px solid rgba(110,231,183,.2);border-radius:var(--radius-sm);display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:3px">Total potential monthly savings</div>
+          <div style="font-size:11px;color:var(--muted2)">If all tips followed</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-family:'DM Serif Display',serif;font-size:28px;color:var(--accent4)">$640</div>
+          <div style="font-size:10px;color:var(--muted)">= $7,680/year</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Weekly cashflow bar -->
+  <div class="card" style="margin-bottom:8px">
+    <div class="card-header">
+      <span class="card-title">📊 Monthly Cashflow — Where Every Dollar Goes</span>
+      <span style="font-size:11px;color:var(--muted)">${fmt(moIncome)} income</span>
+    </div>
+    <div style="display:flex;height:28px;border-radius:var(--radius-sm);overflow:hidden;margin-bottom:12px">
+      ${[
+        {label:'Mortgage',amt:4568,color:'#5b9cf6'},
+        {label:'Childcare',amt:1551,color:'#e879f9'},
+        {label:'Dhaka',amt:867,color:'#006a4e'},
+        {label:'Plenti/ZIP',amt:590,color:'#f87171'},
+        {label:'Subscriptions',amt:263,color:'#a78bfa'},
+        {label:'Utilities',amt:500,color:'#f0c040'},
+        {label:'Insurance',amt:272,color:'#e07b54'},
+        {label:'Food/Other',amt:400,color:'#6b7280'},
+      ].map(b=>{
+        const w = Math.round(b.amt/moIncome*100);
+        return `<div style="width:${w}%;background:${b.color};height:100%;min-width:${w>2?0:0}px" title="${b.label}: ${fmt(b.amt)}"></div>`;
+      }).join('')}
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px">
+      ${[
+        {label:'Mortgage',amt:4568,color:'#5b9cf6'},
+        {label:'Childcare',amt:1551,color:'#e879f9'},
+        {label:'Dhaka',amt:867,color:'#006a4e'},
+        {label:'Plenti/ZIP',amt:590,color:'#f87171'},
+        {label:'Subscriptions',amt:263,color:'#a78bfa'},
+        {label:'Utilities',amt:500,color:'#f0c040'},
+        {label:'Insurance',amt:272,color:'#e07b54'},
+        {label:'Food/Other',amt:400,color:'#6b7280'},
+      ].map(b=>`
+        <div style="display:flex;align-items:center;gap:5px">
+          <div style="width:10px;height:10px;border-radius:2px;background:${b.color};flex-shrink:0"></div>
+          <span style="font-size:10px;color:var(--muted2)">${b.label}</span>
+          <span style="font-size:10px;font-family:'DM Mono',monospace;color:var(--muted)">${fmt(b.amt)}</span>
+        </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function renderBills(){
+  const freqOrder=['Weekly','Fortnightly','Monthly','Quarterly','Yearly','One-time'];
+  const freqMeta={
+    Weekly:    {label:'📅 Weekly',   color:'#f472b6', bg:'rgba(244,114,182,.08)', border:'rgba(244,114,182,.2)', mo:52/12},
+    Fortnightly:{label:'📅 Fortnightly',color:'#a78bfa',bg:'rgba(167,139,250,.08)',border:'rgba(167,139,250,.2)',mo:26/12},
+    Monthly:   {label:'📅 Monthly',  color:'#5b9cf6', bg:'rgba(91,156,246,.08)',  border:'rgba(91,156,246,.2)',  mo:1},
+    Quarterly: {label:'📅 Quarterly',color:'#34d399', bg:'rgba(52,211,153,.08)',  border:'rgba(52,211,153,.2)',  mo:1/3},
+    Yearly:    {label:'📅 Yearly',   color:'#f0c040', bg:'rgba(240,192,64,.08)',  border:'rgba(240,192,64,.2)',  mo:1/12},
+    'One-time':{label:'📌 One-time', color:'#9ca3af', bg:'rgba(156,163,175,.06)', border:'rgba(156,163,175,.15)',mo:0},
+  };
+
+  const statusOrder={due:0,soon:1,ok:2,paid:3};
+  const allBills=[...S.bills].sort((a,b)=>(statusOrder[a.status]??2)-(statusOrder[b.status]??2));
+
+  // Apply status filter
+  let filtered=allBills;
+  if(S.billFilter==='soon') filtered=allBills.filter(b=>b.status==='due'||b.status==='soon');
+  else if(S.billFilter==='paid') filtered=allBills.filter(b=>b.status==='paid');
+  else if(S.billFilter==='ok') filtered=allBills.filter(b=>b.status==='ok');
+
+  const dueCnt=S.bills.filter(b=>b.status==='due'||b.status==='soon').length;
+  const paidCnt=S.bills.filter(b=>b.status==='paid').length;
+  const okCnt=S.bills.filter(b=>b.status==='ok').length;
+
+  // Group by frequency
+  const groups={};
+  filtered.forEach(b=>{
+    const key=b.repeat||'Monthly';
+    if(!groups[key]) groups[key]=[];
+    groups[key].push(b);
+  });
+
+  // Monthly equivalent totals per group
+  const moBills=S.bills.reduce((a,b)=>{
+    const m=b.repeat==='Weekly'?b.amount*52/12:b.repeat==='Fortnightly'?b.amount*26/12:b.repeat==='Quarterly'?b.amount/3:b.repeat==='Monthly'?b.amount:0;
+    return a+m;
+  },0);
+
+  const billRow = b => {
+    const d=daysUntil(b.dueDay);
+    return `<div class="bill-item" style="gap:10px;${b.status==='due'?'background:rgba(248,113,113,.04);margin:0 -8px;padding:10px 8px;border-radius:8px;':''}">
+      <div class="bill-icon" style="background:${b.color}22;cursor:default">${b.icon}</div>
+      <div class="bill-info">
+        <div class="bill-name">${b.name}</div>
+        <div class="bill-due">Due ${String(b.dueDay).padStart(2,'0')} · ${b.cat}</div>
+      </div>
+      <div class="bill-amount" style="color:${b.color}">${fmt(b.amount)}</div>
+      <span class="bill-status status-${b.status}">${b.status==='due'?'Overdue':b.status==='soon'?d+'d left':b.status==='paid'?'Paid ✓':'On track'}</span>
+      <div style="display:flex;gap:6px;margin-left:4px">
+        <button onclick="editBill(${b.id})" style="background:rgba(91,156,246,.1);border:1px solid rgba(91,156,246,.2);border-radius:7px;padding:5px 8px;color:var(--accent3);cursor:pointer;font-size:13px">✏️</button>
+        <button onclick="markPaid(${b.id})" style="background:rgba(110,231,183,.1);border:1px solid rgba(110,231,183,.2);border-radius:7px;padding:5px 8px;color:var(--accent4);cursor:pointer;font-size:13px">✓</button>
+        <button onclick="deleteBill(${b.id})" style="background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.2);border-radius:7px;padding:5px 8px;color:var(--danger);cursor:pointer;font-size:13px">🗑</button>
+      </div>
+    </div>`;
+  };
+
+  return`
+  <!-- Filter tabs -->
+  <div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap">
+    ${[
+      {key:'all',   label:'All Bills',   count:S.bills.length, color:'var(--muted2)'},
+      {key:'soon',  label:'⚡ Due Soon', count:dueCnt,          color:'var(--danger)'},
+      {key:'ok',    label:'✅ On Track', count:okCnt,           color:'var(--accent4)'},
+      {key:'paid',  label:'✓ Paid',      count:paidCnt,         color:'var(--muted)'},
+    ].map(f=>`
+      <div onclick="S.billFilter='${f.key}';render()" style="display:flex;align-items:center;gap:7px;padding:8px 16px;border-radius:99px;cursor:pointer;font-size:12px;font-weight:${S.billFilter===f.key?'600':'400'};transition:all .2s;background:${S.billFilter===f.key?'rgba(255,255,255,.08)':'var(--surface2)'};border:1px solid ${S.billFilter===f.key?'rgba(255,255,255,.18)':'var(--border)'};color:${S.billFilter===f.key?f.color:'var(--muted2)'}">${f.label}<span style="background:${S.billFilter===f.key?'rgba(255,255,255,.15)':'var(--surface3)'};padding:1px 7px;border-radius:99px;font-size:10px;font-weight:600">${f.count}</span></div>
+    `).join('')}
+  </div>
+
+  ${S.billFilter==='soon'&&dueCnt>0?`
+  <div style="background:linear-gradient(135deg,rgba(248,113,113,.1),rgba(240,192,64,.05));border:1px solid rgba(248,113,113,.25);border-radius:var(--radius);padding:14px 18px;margin-bottom:20px;display:flex;align-items:center;gap:12px">
+    <span style="font-size:22px">🚨</span>
+    <div>
+      <div style="font-weight:600;color:var(--danger);font-size:13px">${dueCnt} bill${dueCnt>1?'s':''} overdue or due soon</div>
+      <div style="font-size:11px;color:var(--muted2);margin-top:2px">Total: ${fmt(S.bills.filter(b=>b.status==='due'||b.status==='soon').reduce((a,b)=>a+b.amount,0))} — pay these first!</div>
+    </div>
+  </div>`:''}
+
+  <!-- Add / Edit Form -->
+  <div class="add-form" style="margin-bottom:20px">
+    <div class="add-form-title" id="bill-form-title">+ Add New Bill</div>
+    <div style="display:grid;grid-template-columns:1.4fr 0.8fr 0.8fr 0.8fr 0.7fr 0.5fr auto;gap:10px;align-items:end">
+      <div><label class="form-label">Bill Name</label><input class="fi" id="bf-name" placeholder="e.g. Electricity"/></div>
+      <div><label class="form-label">Amount ($)</label><input class="fi" id="bf-amount" type="number" placeholder="0.00" step="0.01"/></div>
+      <div><label class="form-label">Due Day</label><input class="fi" id="bf-day" type="number" placeholder="1–31" min="1" max="31"/></div>
+      <div><label class="form-label">Repeat</label>
+        <select class="fi fi-sel" id="bf-repeat"><option>Monthly</option><option>Weekly</option><option>Fortnightly</option><option>Quarterly</option><option>Yearly</option><option>One-time</option></select>
+      </div>
+      <div><label class="form-label">Category</label>
+        <select class="fi fi-sel" id="bf-cat"><option value="mortgage">🏦 Mortgage</option><option value="utilities">🔌 Utilities</option><option value="insurance">🛡️ Insurance</option><option value="subscription">📺 Subscription</option><option value="school">🎒 School</option><option value="other">📦 Other</option></select>
+      </div>
+      <div><label class="form-label">Icon</label><input class="fi" id="bf-icon" placeholder="💡" style="text-align:center;font-size:16px"/></div>
+      <div style="display:flex;gap:6px">
+        <div><label class="form-label">&nbsp;</label><button class="btn-do" id="bf-submit" onclick="submitBillForm()" style="height:38px;padding:0 16px;white-space:nowrap">Add</button></div>
+        <div><label class="form-label">&nbsp;</label><button onclick="cancelBillEdit()" id="bf-cancel" style="display:none;height:38px;padding:0 12px;background:var(--surface3);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--muted2);cursor:pointer;font-family:'Sora',sans-serif">✕</button></div>
+      </div>
+    </div>
+  </div>
+
+  ${filtered.length===0?`<div class="card" style="text-align:center;padding:40px;color:var(--muted)">No bills in this category</div>`:''}
+
+  <!-- Grouped by frequency -->
+  ${freqOrder.filter(freq=>groups[freq]&&groups[freq].length>0).map(freq=>{
+    const meta = freqMeta[freq]||freqMeta['Monthly'];
+    const bills = groups[freq];
+    const groupTotal = bills.reduce((a,b)=>a+b.amount,0);
+    const groupMoEq = bills.reduce((a,b)=>a+(b.amount*(meta.mo||1)),0);
+    const overdueCnt = bills.filter(b=>b.status==='due').length;
+    return `
+    <div style="margin-bottom:20px">
+      <!-- Group header -->
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+        <div style="display:flex;align-items:center;gap:8px;background:${meta.bg};border:1px solid ${meta.border};border-radius:99px;padding:6px 14px">
+          <span style="font-size:13px;font-weight:600;color:${meta.color}">${meta.label}</span>
+          <span style="font-size:11px;background:${meta.border};color:${meta.color};padding:1px 7px;border-radius:99px;font-weight:600">${bills.length} bill${bills.length>1?'s':''}</span>
+          ${overdueCnt>0?`<span style="font-size:10px;background:rgba(248,113,113,.2);color:var(--danger);padding:1px 7px;border-radius:99px;font-weight:600">⚠ ${overdueCnt} overdue</span>`:''}
+        </div>
+        <div style="flex:1;height:1px;background:var(--border)"></div>
+        <div style="text-align:right;flex-shrink:0">
+          <span style="font-size:11px;color:var(--muted)">Total: </span>
+          <span style="font-family:'DM Mono',monospace;font-size:13px;color:${meta.color};font-weight:600">${fmt(groupTotal)}</span>
+          ${freq!=='Monthly'?`<span style="font-size:10px;color:var(--muted);margin-left:6px">(${fmt(Math.round(groupMoEq))}/mo)</span>`:''}
+        </div>
+      </div>
+      <!-- Bills in this group -->
+      <div class="card" style="border-color:${meta.border};padding:12px 16px">
+        ${bills.map(billRow).join('')}
+      </div>
+    </div>`;
+  }).join('')}
+
+  <!-- Footer total -->
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:var(--surface2);border-radius:var(--radius);border:1px solid var(--border)">
+    <div>
+      <div style="font-size:12px;color:var(--muted)">Total monthly equivalent — all ${S.bills.length} bills</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:2px">Weekly×(52/12) + Fortnightly×(26/12) + Monthly + Quarterly÷3</div>
+    </div>
+    <div style="text-align:right">
+      <div style="font-family:'DM Serif Display',serif;font-size:28px;color:var(--accent)">${fmt(Math.round(moBills))}</div>
+      <div style="font-size:11px;color:var(--muted)">per month</div>
+    </div>
+  </div>`;
+}
+
+// Bill form state
+let editingBillId = null;
+function submitBillForm(){
+  const name=$('bf-name').value.trim();
+  const amount=parseFloat($('bf-amount').value);
+  const day=parseInt($('bf-day').value);
+  const repeat=$('bf-repeat').value;
+  const cat=$('bf-cat').value;
+  const icon=$('bf-icon').value.trim()||'📦';
+  if(!name||!amount||!day){toast('Please fill Name, Amount and Due Day','warn');return;}
+  const catColors={mortgage:'#5b9cf6',utilities:'#f0c040',insurance:'#e07b54',subscription:'#a78bfa',school:'#fb923c',other:'#6b7280'};
+  if(editingBillId){
+    const b=S.bills.find(b=>b.id===editingBillId);
+    if(b){Object.assign(b,{name,amount,dueDay:day,repeat,cat,icon,color:b.color});}
+    toast(`${name} updated ✓`,'success');
+    editingBillId=null;
+  } else {
+    S.bills.push({id:S.nid++,name,amount,dueDay:day,repeat,cat,icon,status:'ok',color:catColors[cat]||'#6b7280'});
+    toast(`${name} added ✓`,'success');
+  }
+  $('bf-name').value='';$('bf-amount').value='';$('bf-day').value='';$('bf-icon').value='';
+  $('bill-form-title').textContent='+ Add New Bill';
+  $('bf-submit').textContent='Add';
+  $('bf-cancel').style.display='none';
+  render();
+}
+function editBill(id){
+  const b=S.bills.find(b=>b.id===id);
+  if(!b)return;
+  editingBillId=id;
+  $('bf-name').value=b.name;
+  $('bf-amount').value=b.amount;
+  $('bf-day').value=b.dueDay;
+  $('bf-repeat').value=b.repeat;
+  $('bf-cat').value=b.cat;
+  $('bf-icon').value=b.icon;
+  $('bill-form-title').textContent=`✏️ Editing: ${b.name}`;
+  $('bf-submit').textContent='Save Changes';
+  $('bf-cancel').style.display='block';
+  window.scrollTo({top:0,behavior:'smooth'});
+  toast(`Editing ${b.name} — make changes above`,'warn');
+}
+function cancelBillEdit(){
+  editingBillId=null;
+  $('bf-name').value='';$('bf-amount').value='';$('bf-day').value='';$('bf-icon').value='';
+  $('bill-form-title').textContent='+ Add New Bill';
+  $('bf-submit').textContent='Add';
+  $('bf-cancel').style.display='none';
+}
+function deleteBill(id){
+  const b=S.bills.find(b=>b.id===id);
+  if(b&&confirm(`Delete "${b.name}"? This cannot be undone.`)){
+    S.bills=S.bills.filter(b=>b.id!==id);
+    toast(`${b.name} deleted`,'warn');render();
+  }
+}
+function renderTransactions(){
+  const cr=S.txns.filter(t=>t.type==='credit').reduce((a,t)=>a+t.amount,0);
+  const db=S.txns.filter(t=>t.type==='debit').reduce((a,t)=>a+t.amount,0);
+  return`
+  <div class="kpi-row" style="grid-template-columns:repeat(3,1fr)">
+    <div class="kpi-card"><div class="kpi-label">Income</div><div class="kpi-value" style="color:var(--accent4)">${fmt(cr)}</div><div class="kpi-sub">This week</div></div>
+    <div class="kpi-card"><div class="kpi-label">Spent</div><div class="kpi-value" style="color:var(--accent2)">${fmt(db)}</div><div class="kpi-sub">This week</div></div>
+    <div class="kpi-card"><div class="kpi-label">Net</div><div class="kpi-value" style="color:${cr-db>=0?'var(--accent3)':'var(--danger)'}"> ${fmt(cr-db)}</div><div class="kpi-sub">${cr-db>=0?'Surplus':'Deficit'}</div></div>
+  </div>
+
+  <!-- Add / Edit Form -->
+  <div class="add-form" style="margin-bottom:20px">
+    <div class="add-form-title" id="txn-form-title">+ Add New Transaction</div>
+    <div style="display:grid;grid-template-columns:1.6fr 0.8fr 0.8fr 0.8fr 0.5fr 0.5fr auto;gap:10px;align-items:end">
+      <div><label class="form-label">Description</label><input class="fi" id="tf-name" placeholder="e.g. Coles Grocery"/></div>
+      <div><label class="form-label">Amount ($)</label><input class="fi" id="tf-amount" type="number" placeholder="0.00" step="0.01"/></div>
+      <div><label class="form-label">Type</label>
+        <select class="fi fi-sel" id="tf-type" onchange="document.getElementById('tf-over-wrap').style.display=this.value==='debit'?'block':'none'">
+          <option value="debit">💸 Debit</option>
+          <option value="credit">💰 Credit</option>
+        </select>
+      </div>
+      <div><label class="form-label">Category</label>
+        <select class="fi fi-sel" id="tf-cat">
+          <option>Shopping</option><option>Dining</option><option>Transport</option>
+          <option>Entertainment</option><option>Income</option><option>Utilities</option>
+          <option>Health</option><option>Education</option><option>Other</option>
+        </select>
+      </div>
+      <div><label class="form-label">Icon</label><input class="fi" id="tf-icon" placeholder="🛒" style="text-align:center;font-size:16px"/></div>
+      <div id="tf-over-wrap"><label class="form-label">Overspend?</label>
+        <select class="fi fi-sel" id="tf-over"><option value="false">No</option><option value="true">⚠ Yes</option></select>
+      </div>
+      <div style="display:flex;gap:6px">
+        <div><label class="form-label">&nbsp;</label><button class="btn-do" id="tf-submit" onclick="submitTxnForm()" style="height:38px;padding:0 16px;white-space:nowrap">Add</button></div>
+        <div><label class="form-label">&nbsp;</label><button onclick="cancelTxnEdit()" id="tf-cancel" style="display:none;height:38px;padding:0 12px;background:var(--surface3);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--muted2);cursor:pointer;font-family:'Sora',sans-serif">✕</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Transactions list -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">All Transactions (${S.txns.length})</span>
+      <span style="font-size:11px;color:var(--muted)">✏️ edit · 🗑 remove</span>
+    </div>
+    ${S.txns.map(t=>`
+      <div class="tx-item" style="padding:12px 0;gap:10px">
+        <div class="tx-icon" style="width:40px;height:40px;font-size:18px;border-radius:10px">${t.icon}</div>
+        <div class="tx-info" style="flex:1">
+          <div class="tx-name" style="font-size:13px">${t.name}
+            ${t.over?'<span style="font-size:9px;background:rgba(248,113,113,.15);color:var(--danger);padding:2px 6px;border-radius:99px;margin-left:4px">⚠ Overspend</span>':''}
+          </div>
+          <div class="tx-cat">${t.cat} · ${t.date}</div>
+        </div>
+        <div class="tx-amount ${t.type==='credit'?'credit':t.over?'oversp':''}" style="font-size:14px;margin-right:8px">
+          ${t.type==='credit'?'+':'-'}${fmt(t.amount)}
+        </div>
+        <div style="display:flex;gap:6px">
+          <button onclick="editTxn(${t.id})" title="Edit" style="background:rgba(91,156,246,.1);border:1px solid rgba(91,156,246,.2);border-radius:7px;padding:5px 8px;color:var(--accent3);cursor:pointer;font-size:13px" onmouseover="this.style.background='rgba(91,156,246,.22)'" onmouseout="this.style.background='rgba(91,156,246,.1)'">✏️</button>
+          <button onclick="deleteTxn(${t.id})" title="Delete" style="background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.2);border-radius:7px;padding:5px 8px;color:var(--danger);cursor:pointer;font-size:13px" onmouseover="this.style.background='rgba(248,113,113,.22)'" onmouseout="this.style.background='rgba(248,113,113,.1)'">🗑</button>
+        </div>
+      </div>`).join('')}
+    <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;text-align:center">
+      <div><div style="font-size:11px;color:var(--muted)">Total In</div><div style="font-family:'DM Mono',monospace;color:var(--accent4);font-size:14px">+${fmt(cr)}</div></div>
+      <div><div style="font-size:11px;color:var(--muted)">Total Out</div><div style="font-family:'DM Mono',monospace;color:var(--accent2);font-size:14px">-${fmt(db)}</div></div>
+      <div><div style="font-size:11px;color:var(--muted)">Net</div><div style="font-family:'DM Mono',monospace;color:${cr-db>=0?'var(--accent3)':'var(--danger)'};font-size:14px">${fmt(cr-db)}</div></div>
+    </div>
+  </div>`;
+}
+
+let editingTxnId = null;
+function submitTxnForm(){
+  const name=$('tf-name').value.trim();
+  const amount=parseFloat($('tf-amount').value);
+  const type=$('tf-type').value;
+  const cat=$('tf-cat').value;
+  const icon=$('tf-icon').value.trim()||'💳';
+  const over=$('tf-over').value==='true';
+  const catIcons={Shopping:'🛒',Dining:'🍽️',Transport:'🚗',Entertainment:'🎬',Income:'💰',Utilities:'⚡',Health:'💊',Education:'🎒',Other:'📦'};
+  if(!name||!amount){toast('Name and amount required','warn');return;}
+  const now=new Date();
+  const date=`${now.getDate()} ${now.toLocaleString('default',{month:'short'})}`;
+  if(editingTxnId){
+    const t=S.txns.find(t=>t.id===editingTxnId);
+    if(t) Object.assign(t,{name,amount,type,cat,icon:icon||catIcons[cat]||'💳',over});
+    toast(`${name} updated ✓`,'success');
+    editingTxnId=null;
+  } else {
+    S.txns.unshift({id:S.nid++,name,amount,type,cat,icon:icon||catIcons[cat]||'💳',over,date:'Today'});
+    toast(`${name} added ✓`,'success');
+  }
+  $('tf-name').value='';$('tf-amount').value='';$('tf-icon').value='';
+  $('txn-form-title').textContent='+ Add New Transaction';
+  $('tf-submit').textContent='Add';$('tf-cancel').style.display='none';
+  editingTxnId=null;
+  render();
+}
+function editTxn(id){
+  const t=S.txns.find(t=>t.id===id);
+  if(!t)return;
+  editingTxnId=id;
+  $('tf-name').value=t.name;
+  $('tf-amount').value=t.amount;
+  $('tf-type').value=t.type;
+  $('tf-cat').value=t.cat;
+  $('tf-icon').value=t.icon;
+  $('tf-over').value=String(t.over);
+  $('tf-over-wrap').style.display=t.type==='debit'?'block':'none';
+  $('txn-form-title').textContent=`✏️ Editing: ${t.name}`;
+  $('tf-submit').textContent='Save Changes';
+  $('tf-cancel').style.display='block';
+  window.scrollTo({top:0,behavior:'smooth'});
+  toast(`Editing "${t.name}" — update above`,'warn');
+}
+function cancelTxnEdit(){
+  editingTxnId=null;
+  $('tf-name').value='';$('tf-amount').value='';$('tf-icon').value='';
+  $('txn-form-title').textContent='+ Add New Transaction';
+  $('tf-submit').textContent='Add';$('tf-cancel').style.display='none';
+}
+function deleteTxn(id){
+  const t=S.txns.find(t=>t.id===id);
+  if(t&&confirm(`Delete "${t.name}"?`)){
+    S.txns=S.txns.filter(t=>t.id!==id);
+    toast(`${t.name} deleted`,'warn');render();
+  }
+}
+function renderMortgage(){
+  const eq=S.mortgage.original-S.mortgage.balance;const eqP=Math.round(eq/S.mortgage.original*100);
+  return`<div class="grid-2">
+  <div class="card">
+    <div class="card-header"><span class="card-title">🏦 Mortgage Overview</span><span style="font-size:11px;color:var(--muted)">${S.mortgage.owners}</span></div>
+    <div style="text-align:center;padding:20px 0">
+      <div style="font-size:13px;color:var(--muted);margin-bottom:8px">Outstanding Balance</div>
+      <div style="font-family:'DM Serif Display',serif;font-size:44px;color:var(--accent3)">${fmt(S.mortgage.balance)}</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px">of ${fmt(S.mortgage.original)} original loan</div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px">
+      <div class="mstat"><div class="mstat-val" style="color:var(--accent)">${fmt(S.mortgage.weekly)}</div><div class="mstat-label">Weekly Payment</div></div>
+      <div class="mstat"><div class="mstat-val" style="color:var(--accent2)">${fmt(S.mortgage.monthly)}</div><div class="mstat-label">Monthly Payment</div></div>
+      <div class="mstat"><div class="mstat-val" style="color:var(--accent4)">${fmt(eq)}</div><div class="mstat-label">Equity Built</div></div>
+      <div class="mstat"><div class="mstat-val" style="color:var(--accent3)">${S.mortgage.yearsLeft}y</div><div class="mstat-label">Remaining Term</div></div>
+    </div>
+    <div style="margin-top:14px">
+      <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:5px">
+        <span style="color:var(--muted)">Equity ${eqP}%</span>
+        <span style="color:var(--muted)">Balance ${100-eqP}%</span>
+      </div>
+      <div style="height:8px;background:var(--surface3);border-radius:99px;overflow:hidden">
+        <div style="height:100%;width:${eqP}%;background:linear-gradient(90deg,var(--accent4),var(--accent3));border-radius:99px"></div>
+      </div>
+    </div>
+    <div style="margin-top:14px;padding:12px;background:rgba(91,156,246,.06);border:1px solid rgba(91,156,246,.2);border-radius:var(--radius-sm);font-size:12px;color:var(--muted2)">
+      💡 Annual repayments: <span style="color:var(--accent3);font-family:'DM Mono',monospace;font-weight:600">${fmt(S.mortgage.weekly*52)}</span>
+      &nbsp;·&nbsp; Rate: <span style="color:var(--accent)">${S.mortgage.rate}%</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><span class="card-title">📅 Payment Schedule</span></div>
+    ${[0,1,2,3,4,5].map(i=>{const d=new Date();d.setMonth(d.getMonth()+i);const isNext=i===0;return`<div class="reminder-item" style="margin-bottom:6px;${isNext?'border-color:rgba(248,113,113,.3)':''}"><div class="reminder-dot" style="background:${isNext?'var(--danger)':'var(--accent3)'}"></div><div style="flex:1;font-size:12px">${isNext?'<strong>Next — May 5</strong>':d.toLocaleString('default',{month:'long'})+' '+d.getFullYear()}</div><div style="font-family:'DM Mono',monospace;font-size:12px;color:${isNext?'var(--danger)':'var(--accent3)'}">${isNext?daysUntil(5)+'d':fmt(S.mortgage.monthly)}</div></div>`;}).join('')}
+  </div>
+  </div>`;
+}
+function renderSubscriptions(){
+  const active=S.subs.filter(s=>s.active);
+  const total=active.reduce((a,s)=>a+s.price,0);
+  const allTotal=S.subs.reduce((a,s)=>a+s.price,0);
+  return`
+  <div class="kpi-row" style="grid-template-columns:repeat(4,1fr)">
+    <div class="kpi-card"><div class="kpi-label">Active</div><div class="kpi-value" style="color:var(--accent4)">${active.length}</div><div class="kpi-sub">of ${S.subs.length} total</div></div>
+    <div class="kpi-card"><div class="kpi-label">Monthly (Active)</div><div class="kpi-value" style="color:var(--accent2)">${fmt(total)}</div><div class="kpi-sub">running now</div></div>
+    <div class="kpi-card"><div class="kpi-label">Annual Cost</div><div class="kpi-value" style="color:var(--accent3)">${fmt(total*12)}</div><div class="kpi-sub">projected</div></div>
+    <div class="kpi-card"><div class="kpi-label">If All Active</div><div class="kpi-value" style="color:var(--muted2)">${fmt(allTotal)}</div><div class="kpi-sub">monthly max</div></div>
+  </div>
+
+  <!-- Add new subscription form -->
+  <div class="add-form" style="margin-bottom:20px">
+    <div class="add-form-title">+ Add New Subscription</div>
+    <div style="display:grid;grid-template-columns:1.2fr 1.2fr 0.7fr 0.7fr 0.6fr auto;gap:10px;align-items:end">
+      <div><label class="form-label">Name</label><input class="fi" id="new-sub-name" placeholder="e.g. Disney+"/></div>
+      <div><label class="form-label">Amount ($)</label><input class="fi" id="new-sub-price" type="number" placeholder="0.00" step="0.01"/></div>
+      <div><label class="form-label">Cycle</label>
+        <select class="fi fi-sel" id="new-sub-cycle">
+          <option>Monthly</option><option>Weekly</option><option>Fortnightly</option><option>Yearly</option>
+        </select>
+      </div>
+      <div><label class="form-label">Icon</label><input class="fi" id="new-sub-icon" placeholder="📺" style="text-align:center;font-size:16px"/></div>
+      <div><label class="form-label">Colour</label><input type="color" id="new-sub-color" value="#6366f1" style="width:100%;height:38px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);cursor:pointer;padding:2px"/></div>
+      <div><label class="form-label">&nbsp;</label><button class="btn-do" onclick="addSub()" style="height:38px;padding:0 18px;white-space:nowrap">Add</button></div>
+    </div>
+  </div>
+
+  <!-- Subscription list -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">All Subscriptions</span>
+      <span style="font-size:11px;color:var(--muted)">Toggle to pause · Hover to delete</span>
+    </div>
+    ${S.subs.map(s=>`
+      <div class="sub-item" style="padding:13px 0;position:relative">
+        <div style="width:44px;height:44px;border-radius:12px;font-size:22px;background:${s.color}22;display:flex;align-items:center;justify-content:center;flex-shrink:0">${s.icon}</div>
+        <div style="flex:1;margin-left:10px">
+          <div style="font-size:13px;font-weight:500;color:${s.active?'var(--text)':'var(--muted)'}">${s.name}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px">${s.cycle} · ${s.active?'<span style="color:var(--accent4)">Active</span>':'<span style="color:var(--muted)">Paused</span>'}</div>
+        </div>
+        <div style="font-family:'DM Mono',monospace;font-size:15px;font-weight:500;color:${s.active?s.color:'var(--muted)'};margin-right:14px">${fmt(s.price)}</div>
+        <div class="sub-toggle ${s.active?'':'off'}" onclick="toggleSub(${s.id})" title="${s.active?'Pause':'Activate'}"></div>
+        <button onclick="deleteSub(${s.id})" title="Delete" style="margin-left:10px;background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.2);border-radius:8px;padding:5px 10px;color:var(--danger);cursor:pointer;font-size:13px;transition:all .2s" onmouseover="this.style.background='rgba(248,113,113,.2)'" onmouseout="this.style.background='rgba(248,113,113,.1)'">🗑</button>
+      </div>`).join('')}
+    <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:12px;color:var(--muted)">Total active monthly</span>
+      <span style="font-family:'DM Mono',monospace;font-size:16px;color:var(--accent2);font-weight:500">${fmt(total)}</span>
+    </div>
+  </div>`;
+}
+function addSub(){
+  const name=$('new-sub-name').value.trim();
+  const price=parseFloat($('new-sub-price').value);
+  const cycle=$('new-sub-cycle').value;
+  const icon=$('new-sub-icon').value.trim()||'📺';
+  const color=$('new-sub-color').value;
+  if(!name||!price){toast('Name and amount required','warn');return;}
+  S.subs.push({id:S.nid++,name,price,cycle,icon,color,active:true});
+  $('new-sub-name').value='';$('new-sub-price').value='';$('new-sub-icon').value='';
+  toast(`${name} added ✓`,'success');render();
+}
+function deleteSub(id){
+  const s=S.subs.find(s=>s.id===id);
+  if(s&&confirm(`Delete "${s.name}"? This cannot be undone.`)){
+    S.subs=S.subs.filter(s=>s.id!==id);
+    toast(`${s.name} deleted`,'warn');render();
+  }
+}
+function renderSchool(){
+  const schoolCards = S.school.map(s=>{
+    const pct=Math.round(s.paid/s.termFee*100);const due=s.termFee-s.paid;
+    return`<div class="card">
+      <div style="text-align:center;padding-bottom:16px;border-bottom:1px solid var(--border);margin-bottom:16px">
+        <div style="font-size:40px;margin-bottom:8px">${s.icon}</div>
+        <div style="font-family:'DM Serif Display',serif;font-size:22px;color:${s.color}">${s.name}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px">🎒 ${s.grade}${s.cycle?' · '+s.cycle:''}</div>
+      </div>
+      <div style="margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:5px"><span style="color:var(--muted)">Term fee paid</span><span style="color:${s.color}">${pct}%</span></div>
+        <div style="height:6px;background:var(--surface3);border-radius:99px"><div style="height:6px;width:${pct}%;background:${s.color};border-radius:99px"></div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div class="mstat"><div class="mstat-val" style="color:var(--accent4)">${fmt(s.paid)}</div><div class="mstat-label">Paid</div></div>
+        <div class="mstat"><div class="mstat-val" style="color:${due>0?'var(--danger)':'var(--accent4)'}">${due>0?fmt(due):'Paid ✓'}</div><div class="mstat-label">Due</div></div>
+      </div>
+      <div style="margin-top:12px;text-align:center"><div style="font-size:11px;color:var(--muted)">Next due</div><div style="font-size:13px;color:${s.color};font-weight:600;margin-top:2px">${s.nextDue}</div></div>
+      ${due>0?`<button onclick="paySchool(${s.id})" class="btn-primary" style="width:100%;margin-top:14px;border-radius:10px">Mark ${fmt(due)} Paid</button>`:''}
+    </div>`;
+  }).join('');
+
+  const childcareCards = S.childcare.map(c=>`
+    <div class="card" style="border-color:rgba(232,121,249,.2)">
+      <div style="text-align:center;padding-bottom:16px;border-bottom:1px solid var(--border);margin-bottom:16px">
+        <div style="font-size:40px;margin-bottom:8px">${c.icon}</div>
+        <div style="font-family:'DM Serif Display',serif;font-size:22px;color:${c.color}">${c.name}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px">🏡 ${c.center}</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+        <div class="mstat"><div class="mstat-val" style="color:${c.color}">${fmt(c.weeklyFee)}</div><div class="mstat-label">Weekly Fee</div></div>
+        <div class="mstat"><div class="mstat-val" style="color:var(--accent4)">${fmt(c.weeklyFee*52/12)}</div><div class="mstat-label">Monthly Avg</div></div>
+        <div class="mstat"><div class="mstat-val" style="color:var(--accent3)">${fmt(c.weeklyFee*52)}</div><div class="mstat-label">Annual Cost</div></div>
+        <div class="mstat"><div class="mstat-val" style="color:${c.paid?'var(--accent4)':'var(--danger)'}">${c.paid?'✓ Paid':'Unpaid'}</div><div class="mstat-label">This Week</div></div>
+      </div>
+      <div style="text-align:center"><div style="font-size:11px;color:var(--muted)">Next payment due</div><div style="font-size:13px;color:${c.color};font-weight:600;margin-top:2px">${c.nextDue}</div></div>
+      <button onclick="payChildcare(${c.id})" class="btn-primary" style="width:100%;margin-top:14px;border-radius:10px;background:${c.color}">${c.paid?'✓ This Week Paid':'Mark ${fmt(c.weeklyFee)} Paid'}</button>
+    </div>`).join('');
+
+  return`
+    <div style="margin-bottom:12px">
+      <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:8px">🎒 School Fees <span style="flex:1;height:1px;background:var(--border);display:block"></span></div>
+      <div class="grid-3">${schoolCards}</div>
+    </div>
+    <div>
+      <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:8px">🏡 Childcare <span style="flex:1;height:1px;background:var(--border);display:block"></span></div>
+      <div class="grid-3">${childcareCards}</div>
+    </div>`;
+}
+function renderReminders(){
+  const rem=[
+    {text:'Mortgage payment due 23rd',days:daysUntil(23),color:'var(--danger)',urgent:true},
+    {text:'Humm90 ⚠️ RED ALERT — Review Required',days:daysUntil(1),color:'var(--danger)',urgent:true},
+    {text:'ZIP Plus Hasib ⚠️ — Interest accruing ~$900',days:daysUntil(1),color:'var(--danger)',urgent:true},
+    {text:"Anika's Phone Plan due 1st",days:daysUntil(1),color:'#e879f9',urgent:false},
+    {text:'Electricity Bill due 21st',days:daysUntil(21),color:'var(--accent)',urgent:false},
+    {text:'Medibank due 10th & 24th',days:daysUntil(10),color:'#4ade80',urgent:false},
+    {text:"Zayyan's school fee",days:18,color:'#fb923c',urgent:false},
+    {text:"Zarifa's childcare (weekly)",days:daysUntil(9),color:'#e879f9',urgent:false},
+    {text:'Plenti repayment due 29th',days:daysUntil(29),color:'var(--accent3)',urgent:false},
+    {text:'Tae Kwon Do due 1st',days:daysUntil(1),color:'#f97316',urgent:false},
+    {text:"Hasib's Dhaka transfer (weekly)",days:daysUntil(1),color:'#006a4e',urgent:false},
+    {text:'Council Rates (quarterly)',days:daysUntil(1),color:'#34d399',urgent:false},
+  ].sort((a,b)=>a.days-b.days);
+  return`<div class="card"><div class="card-header"><span class="card-title">🔔 All Reminders</span><span style="font-size:11px;color:var(--muted)">Sorted by urgency</span></div><div style="display:flex;flex-direction:column;gap:8px">${rem.map(r=>`<div class="reminder-item" style="${r.urgent?'border-color:rgba(248,113,113,.3)':''}"><div class="reminder-dot" style="background:${r.color}"></div><div style="flex:1;font-size:12px">${r.text}</div><div style="font-family:'DM Mono',monospace;font-size:11px;color:${r.days<=3?'var(--danger)':r.days<=7?'var(--accent)':'var(--muted2)'}">${r.days}d</div>${r.days<=3?'<span style="font-size:10px;background:rgba(248,113,113,.15);color:var(--danger);padding:2px 8px;border-radius:99px;font-weight:600">URGENT</span>':''}</div>`).join('')}</div></div>`;
+}
+
+// ── ACTIONS ───────────────────────────────────────────────────────
+function toggleSub(id){const s=S.subs.find(s=>s.id===id);if(s){s.active=!s.active;toast(`${s.name} ${s.active?'activated':'paused'}`,s.active?'success':'warn');render();}}
+function markPaid(id){const b=S.bills.find(b=>b.id===id);if(b){b.status='paid';toast(`${b.name} marked paid ✓`,'success');render();}}
+function paySchool(id){const s=S.school.find(s=>s.id===id);if(s){s.paid=s.termFee;s.nextDue='Paid';toast(`${s.name}'s fees paid ✓`,'success');render();}}
+function payChildcare(id){const c=S.childcare.find(c=>c.id===id);if(c){c.paid=!c.paid;toast(`Zarifa's childcare ${c.paid?'marked paid ✓':'marked unpaid'}`,c.paid?'success':'warn');render();}}
+
+// ── CSV IMPORT ────────────────────────────────────────────────────
+const csvState = {
+  hasib: null, anika: null, nab: null,
+  parsed: { hasib:[], anika:[], nab:[] },
+  alerts: []
+};
+
+const BILL_KEYWORDS = [
+  {k:'goodlife',name:'Goodlife Gym',cat:'other'},
+  {k:'western union',name:'Dhaka Transfer',cat:'other'},
+  {k:'plenti',name:'Plenti Repayment',cat:'other'},
+  {k:'ring multi',name:'Ring',cat:'subscription'},
+  {k:'youtube',name:'YouTube Premium',cat:'subscription'},
+  {k:'google',name:'Google',cat:'subscription'},
+  {k:'xbox',name:'Xbox Game Pass',cat:'subscription'},
+  {k:'amazon music',name:'Amazon Music',cat:'subscription'},
+  {k:'amazon',name:'Amazon',cat:'subscription'},
+  {k:'netflix',name:'Netflix',cat:'subscription'},
+  {k:'spotify',name:'Spotify',cat:'subscription'},
+  {k:'afterpay',name:'Afterpay',cat:'shopping'},
+  {k:'zipplus',name:'ZIP Plus',cat:'other'},
+  {k:'zip money',name:'ZIP Money',cat:'other'},
+  {k:'humm',name:'Humm',cat:'other'},
+  {k:'aami',name:'AAMI Insurance',cat:'insurance'},
+  {k:'agl',name:'AGL Energy',cat:'utilities'},
+  {k:'telstra',name:'Telstra',cat:'utilities'},
+  {k:'superloop',name:'Superloop',cat:'utilities'},
+  {k:'medibank',name:'Medibank',cat:'insurance'},
+  {k:'salary',name:'Salary',cat:'income'},
+  {k:'deposit-salary',name:'Salary',cat:'income'},
+  {k:'tae kwon',name:'Rhee Taekwondo',cat:'school'},
+  {k:'rhee',name:'Rhee Taekwondo',cat:'school'},
+  {k:'mortgage',name:'Mortgage',cat:'mortgage'},
+  {k:'facebook',name:'Facebook Ads',cat:'subscription'},
+  {k:'overdrawn',name:'Overdrawn Fee',cat:'other'},
+  {k:'frollo',name:'Frollo Alert',cat:'other'},
+  {k:'dan murphy',name:'Dan Murphy',cat:'other'},
+  {k:'woolworths',name:'Woolworths',cat:'shopping'},
+  {k:'foodland',name:'Foodland',cat:'shopping'},
+  {k:'kfc',name:'KFC',cat:'dining'},
+  {k:'doordash',name:'DoorDash',cat:'dining'},
+];
+
+function matchKeyword(narrative){
+  const n = narrative.toLowerCase();
+  for(const k of BILL_KEYWORDS){ if(n.includes(k.k)) return k; }
+  return null;
+}
+
+function parseHasibCSV(text){
+  const lines = text.trim().split('\n').slice(1);
+  return lines.map(l=>{
+    const cols = l.match(/(".*?"|[^,]+)/g)||l.split(',');
+    const date = cols[1]?.trim();
+    const narrative = cols[2]?.replace(/"/g,'').trim()||'';
+    const debit = parseFloat(cols[3])||0;
+    const credit = parseFloat(cols[4])||0;
+    const amount = credit>0 ? credit : debit;
+    const type = credit>0 ? 'credit' : 'debit';
+    const match = matchKeyword(narrative);
+    return { date, narrative, amount, type, cat: match?.cat||(type==='credit'?'income':'other'), name: match?.name||narrative.substring(0,35), matched: !!match, account:'Hasib (Westpac)' };
+  }).filter(r=>r.amount>0 && r.date);
+}
+
+function parseAnikaCSV(text){
+  const lines = text.trim().split('\n').slice(1);
+  const rows = [];
+  for(let i=0;i<lines.length;i+=2){
+    const dr = lines[i]?.split(',');
+    const cr = lines[i+1]?.split(',');
+    if(!dr||!cr) continue;
+    const rawDate = dr[3]?.trim()||'';
+    const date = rawDate.length===8 ? `${rawDate.slice(0,2)}/${rawDate.slice(2,4)}/${rawDate.slice(4)}` : rawDate;
+    const amount = Math.abs(parseFloat(dr[5])||0);
+    const crName = cr[1]?.replace(/"/g,'').trim()||'';
+    const desc = cr[4]?.replace(/"/g,'').trim()||'';
+    const status = dr[9]?.trim()||'';
+    const narrative = crName + ' ' + desc;
+    const match = matchKeyword(narrative);
+    const type = 'debit';
+    if(amount===0) continue;
+    rows.push({ date, narrative: crName, amount, type, cat: match?.cat||'other', name: match?.name||crName.substring(0,35), matched:!!match, status, account:'Anika (Westpac)' });
+  }
+  return rows.filter(r=>r.amount>0);
+}
+
+function parseNABCSV(text){
+  const lines = text.trim().split('\n').slice(1);
+  return lines.map(l=>{
+    const cols = l.split(',');
+    const date = cols[0]?.trim();
+    const amount = parseFloat(cols[1])||0;
+    const detail = cols[5]?.replace(/"/g,'').trim()||'';
+    const cat = cols[6]?.trim()||'other';
+    const merchant = cols[7]?.trim()||'';
+    const type = amount<0?'debit':'credit';
+    const match = matchKeyword(detail+' '+merchant);
+    return { date, narrative: merchant||detail, amount:Math.abs(amount), type, cat:match?.cat||cat.toLowerCase()||'other', name:match?.name||merchant||detail.substring(0,35), matched:!!match, account:'NAB Home Loan' };
+  }).filter(r=>r.amount>0 && r.date);
+}
+
+function detectAlerts(rows){
+  const alerts = [];
+  const afterpayByDay = {};
+  const zipTotal = rows.filter(r=>r.name.toLowerCase().includes('zip')).reduce((a,r)=>a+r.amount,0);
+  rows.forEach(r=>{
+    if(r.name.toLowerCase().includes('afterpay')&&r.type==='debit'){
+      afterpayByDay[r.date]=(afterpayByDay[r.date]||0)+r.amount;
+    }
+    if(r.name.toLowerCase().includes('overdrawn')) alerts.push({type:'danger',text:'Account went overdrawn — fee charged',amount:r.amount,date:r.date});
+  });
+  Object.entries(afterpayByDay).forEach(([date,total])=>{
+    if(total>100) alerts.push({type:'danger',text:`Afterpay overspend on ${date}`,amount:total,date});
+  });
+  if(zipTotal>200) alerts.push({type:'warn',text:`ZIP total spending: ${fmt(zipTotal)} — interest risk`,amount:zipTotal,date:'This period'});
+  const agl = rows.filter(r=>r.name.toLowerCase().includes('agl'));
+  if(agl.length>1){
+    const max=Math.max(...agl.map(r=>r.amount));
+    const avg=agl.reduce((a,r)=>a+r.amount,0)/agl.length;
+    if(max>avg*2) alerts.push({type:'warn',text:`AGL spike detected: ${fmt(max)} vs avg ${fmt(Math.round(avg))}`,amount:max,date:'Mar 2026'});
+  }
+  return alerts;
+}
+
+function handleCSVFile(file, account){
+  const reader = new FileReader();
+  reader.onload = e => {
+    const text = e.target.result;
+    try {
+      let rows = [];
+      if(account==='hasib') rows = parseHasibCSV(text);
+      else if(account==='anika') rows = parseAnikaCSV(text);
+      else if(account==='nab') rows = parseNABCSV(text);
+      csvState.parsed[account] = rows;
+      csvState[account] = file.name;
+      csvState.alerts = detectAlerts([...csvState.parsed.hasib,...csvState.parsed.anika,...csvState.parsed.nab]);
+      toast(`${file.name} loaded — ${rows.length} transactions ✓`,'success');
+      render();
+    } catch(err){ toast(`Error reading ${file.name}`,'error'); }
+  };
+  reader.readAsText(file);
+}
+
+function importAllToTransactions(){
+  const all = [...csvState.parsed.hasib,...csvState.parsed.anika,...csvState.parsed.nab];
+  if(all.length===0){toast('No CSV files loaded yet','warn');return;}
+  const icons={income:'💰',shopping:'🛒',dining:'🍽️',utilities:'⚡',subscription:'📺',insurance:'🛡️',mortgage:'🏦',school:'🎒',other:'📦'};
+  const newTxns = all.map((r,i)=>({
+    id:S.nid++, name:r.name, cat:r.cat, amount:r.amount,
+    type:r.type, date:r.date, icon:icons[r.cat]||'📦',
+    over: r.type==='debit'&&r.cat==='shopping'&&r.amount>80,
+    account:r.account
+  }));
+  S.txns = [...newTxns.slice(0,50), ...S.txns].slice(0,100);
+  toast(`✅ ${newTxns.length} transactions imported!`,'success');
+  S.tab='transactions';
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelector('[data-tab=transactions]').classList.add('active');
+  document.getElementById('page-title').textContent='Bank Transactions';
+  render();
+}
+
+function renderCSVImport(){
+  const allRows = [...csvState.parsed.hasib,...csvState.parsed.anika,...csvState.parsed.nab];
+  const totalIn = allRows.filter(r=>r.type==='credit').reduce((a,r)=>a+r.amount,0);
+  const totalOut = allRows.filter(r=>r.type==='debit').reduce((a,r)=>a+r.amount,0);
+  const matched = allRows.filter(r=>r.matched).length;
+
+  return `
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header"><span class="card-title">📂 Import Bank CSV Files</span><span style="font-size:11px;color:var(--muted)">Hasib · Anika · NAB — drag & drop or click to upload</span></div>
+
+    <div class="csv-grid">
+      <!-- Hasib slot -->
+      <div class="csv-slot ${csvState.hasib?'loaded':''}" onclick="document.getElementById('csv-hasib').click()">
+        <input type="file" id="csv-hasib" accept=".csv" style="display:none" onchange="handleCSVFile(this.files[0],'hasib')"/>
+        <div class="csv-slot-icon">${csvState.hasib?'✅':'📄'}</div>
+        <div class="csv-slot-name" style="color:var(--accent3)">Hasib — Westpac</div>
+        <div class="csv-slot-status">${csvState.hasib||'Click to upload CSV'}</div>
+        ${csvState.hasib?`<span class="csv-slot-count" style="background:rgba(91,156,246,.15);color:var(--accent3)">${csvState.parsed.hasib.length} transactions</span>`:''}
+      </div>
+      <!-- Anika slot -->
+      <div class="csv-slot ${csvState.anika?'loaded':''}" onclick="document.getElementById('csv-anika').click()">
+        <input type="file" id="csv-anika" accept=".csv" style="display:none" onchange="handleCSVFile(this.files[0],'anika')"/>
+        <div class="csv-slot-icon">${csvState.anika?'✅':'📄'}</div>
+        <div class="csv-slot-name" style="color:#f472b6">Anika — Westpac</div>
+        <div class="csv-slot-status">${csvState.anika||'Click to upload CSV'}</div>
+        ${csvState.anika?`<span class="csv-slot-count" style="background:rgba(244,114,182,.15);color:#f472b6">${csvState.parsed.anika.length} transactions</span>`:''}
+      </div>
+      <!-- NAB slot -->
+      <div class="csv-slot ${csvState.nab?'loaded':''}" onclick="document.getElementById('csv-nab').click()">
+        <input type="file" id="csv-nab" accept=".csv" style="display:none" onchange="handleCSVFile(this.files[0],'nab')"/>
+        <div class="csv-slot-icon">${csvState.nab?'✅':'📄'}</div>
+        <div class="csv-slot-name" style="color:var(--accent4)">NAB — Home Loan</div>
+        <div class="csv-slot-status">${csvState.nab||'Click to upload CSV'}</div>
+        ${csvState.nab?`<span class="csv-slot-count" style="background:rgba(110,231,183,.12);color:var(--accent4)">${csvState.parsed.nab.length} transactions</span>`:''}
+      </div>
+    </div>
+
+    <!-- Drop zone -->
+    <div class="drop-zone" id="main-drop-zone" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleDrop(event)">
+      <div class="drop-zone-icon">📥</div>
+      <div class="drop-zone-title">Drop any CSV file here</div>
+      <div class="drop-zone-sub">Supports Westpac, NAB formats — auto-detected</div>
+    </div>
+  </div>
+
+  ${allRows.length>0?`
+  <!-- Summary -->
+  <div class="import-summary">
+    <div class="imp-stat"><div class="imp-stat-val" style="color:var(--accent4)">+${fmt(totalIn)}</div><div class="imp-stat-label">Total income</div></div>
+    <div class="imp-stat"><div class="imp-stat-val" style="color:var(--accent2)">-${fmt(totalOut)}</div><div class="imp-stat-label">Total spent</div></div>
+    <div class="imp-stat"><div class="imp-stat-val" style="color:${totalIn-totalOut>=0?'var(--accent3)':'var(--danger)'}"> ${fmt(Math.abs(totalIn-totalOut))}</div><div class="imp-stat-label">${totalIn-totalOut>=0?'Net surplus':'Net deficit'}</div></div>
+    <div class="imp-stat"><div class="imp-stat-val" style="color:var(--accent)">${matched}</div><div class="imp-stat-label">Bills matched</div></div>
+  </div>
+
+  <!-- Alerts from CSV -->
+  ${csvState.alerts.length>0?`
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header"><span class="card-title">⚠️ Alerts Detected in Your Transactions</span></div>
+    ${csvState.alerts.map(a=>`
+      <div class="alert-row ${a.type}">
+        <div style="width:8px;height:8px;border-radius:50%;background:${a.type==='danger'?'var(--danger)':'var(--accent)'};flex-shrink:0"></div>
+        <div style="flex:1;font-size:12px">${a.text}</div>
+        <div style="font-family:'DM Mono',monospace;font-size:12px;color:${a.type==='danger'?'var(--danger)':'var(--accent)'}">${fmt(a.amount)}</div>
+        <div style="font-size:10px;color:var(--muted);margin-left:8px">${a.date}</div>
+      </div>`).join('')}
+  </div>`:''}
+
+  <!-- Transaction preview -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Preview — ${allRows.length} transactions loaded</span>
+      <button class="btn-import" onclick="importAllToTransactions()">⬆ Import All to Dashboard</button>
+    </div>
+    <div class="csv-preview">
+      <div class="csv-preview-row header"><span>Date</span><span>Description</span><span>Account</span><span style="text-align:right">Amount</span><span style="text-align:center">Match</span></div>
+      ${allRows.slice(0,40).map(r=>`
+        <div class="csv-preview-row ${r.type==='credit'?'credit':r.amount>80&&r.cat==='shopping'?'oversp':'debit'}">
+          <span style="color:var(--muted);font-family:'DM Mono',monospace">${r.date}</span>
+          <span style="color:var(--text)">${r.name}</span>
+          <span style="font-size:10px;color:var(--muted)">${r.account.split(' ')[0]}</span>
+          <span class="amt" style="text-align:right;font-family:'DM Mono',monospace">${r.type==='credit'?'+':'-'}${fmt(r.amount)}</span>
+          <span style="text-align:center"><span class="match-badge ${r.matched?'match-bill':r.type==='credit'?'match-income':'match-none'}">${r.matched?'✓ Bill':r.type==='credit'?'Income':'Other'}</span></span>
+        </div>`).join('')}
+      ${allRows.length>40?`<div style="text-align:center;padding:12px;font-size:11px;color:var(--muted)">... and ${allRows.length-40} more — click Import All to load everything</div>`:''}
+    </div>
+  </div>
+  `:`
+  <div class="card" style="text-align:center;padding:40px">
+    <div style="font-size:40px;margin-bottom:12px">📊</div>
+    <div style="font-size:15px;font-weight:600;margin-bottom:8px">No files loaded yet</div>
+    <div style="font-size:12px;color:var(--muted2);margin-bottom:20px">Upload your Hasib, Anika and NAB CSV files above to see a full analysis of your transactions, auto-detected bills, and spending alerts.</div>
+    <div style="font-size:11px;color:var(--muted);background:var(--surface2);border-radius:var(--radius-sm);padding:12px;text-align:left;display:inline-block;min-width:320px">
+      <div style="margin-bottom:6px;font-weight:600;color:var(--muted2)">How to export your CSV:</div>
+      <div style="margin-bottom:4px">🏦 <strong>Westpac:</strong> Login → Accounts → Export → CSV</div>
+      <div style="margin-bottom:4px">🏦 <strong>NAB:</strong> Login → Accounts → Download Transactions → CSV</div>
+      <div>📅 Export last 90 days for best results</div>
+    </div>
+  </div>`}`;
+}
+
+function handleDrop(e){
+  e.preventDefault();
+  document.getElementById('main-drop-zone').classList.remove('drag-over');
+  const files = Array.from(e.dataTransfer.files).filter(f=>f.name.endsWith('.csv'));
+  if(files.length===0){toast('Please drop a CSV file','warn');return;}
+  files.forEach(file=>{
+    const n = file.name.toLowerCase();
+    if(n.includes('hasib')||n.includes('westpac')||n.includes('735048647')) handleCSVFile(file,'hasib');
+    else if(n.includes('anika')||n.includes('anika_wp')) handleCSVFile(file,'anika');
+    else if(n.includes('nab')||n.includes('189562')) handleCSVFile(file,'nab');
+    else {
+      // guess by content
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const t = ev.target.result;
+        if(t.includes('RJE GLOBAL')||t.includes('735048647302')) handleCSVFile(file,'hasib');
+        else if(t.includes('Rhee tae Kwon')||t.includes('Westpac Choice')) handleCSVFile(file,'anika');
+        else if(t.includes('humm Cards')||t.includes('AAMI INSURANCE')) handleCSVFile(file,'nab');
+        else { toast(`Could not detect format for ${file.name} — rename to hasib.csv, anika.csv or nab.csv`,'warn'); }
+      };
+      reader.readAsText(file.slice(0,500));
+    }
+  });
+}
+
+// ── MAIN RENDER ───────────────────────────────────────────────────
+function render(){
+  const map={dashboard:renderDashboard,bills:renderBills,transactions:renderTransactions,mortgage:renderMortgage,subscriptions:renderSubscriptions,school:renderSchool,reminders:renderReminders,gmail:renderGmail,csvimport:renderCSVImport};
+  $('main-content').innerHTML=(map[S.tab]||renderDashboard)();
+}
+
+// ── INIT ──────────────────────────────────────────────────────────
+$('current-date').textContent=new Date().toLocaleDateString('en-AU',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal();});
+render();
+setTimeout(()=>{toast('⚡ Electricity bill due in 2 days!','warn');setTimeout(()=>toast('🎒 Zayyan school fee due Jun 1','warn'),1500);},1200);
+</script>
+</body>
+</html>
