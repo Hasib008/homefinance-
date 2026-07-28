@@ -1,0 +1,21 @@
+{
+  "name": "Gym Routine — Hasib",
+  "short_name": "Gym Routine",
+  "description": "Personal workout routine tracker and training log",
+  "start_url": "gym-routine.html",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#0d0f14",
+  "theme_color": "#0d0f14",
+  "orientation": "portrait-primary",
+  "lang": "en-AU",
+  "icons": [
+    {
+      "src": "gym-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["health", "fitness", "sports"]
+}
