@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d0f14">
+<title>HomeFinance</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="HomeFinance">
+<meta name="application-name" content="HomeFinance">
+<meta name="msapplication-TileColor" content="#0d0f14">
+<style>
+:root{
+  --bg:#0d0f14;--s1:#13151c;--s2:#1a1d27;--s3:#222637;
+  --b:rgba(255,255,255,.07);--b2:rgba(255,255,255,.12);
+  --text:#f0f2f8;--muted:#5a6275;--muted2:#8892a8;
+  --hasib:#4f9eff;--anika:#ff6eb4;--nab:#60a5fa;--plenti:#a78bfa;
+  --green:#3dd68c;--red:#ff5c5c;--amber:#ffb347;
+  --r:18px;--rsm:12px;--safe:env(safe-area-inset-bottom,20px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif}
+.app{display:flex;flex-direction:column;height:100dvh;max-width:430px;margin:0 auto;position:relative;overflow:hidden}
+.screen{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:calc(72px + var(--safe));scroll-behavior:smooth}
+.screen::-webkit-scrollbar{display:none}
+
+/* Status bar */
+.statusbar{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:var(--bg);flex-shrink:0}
+.statusbar-time{font-size:15px;font-weight:600;font-family:'JetBrains Mono',monospace}
+.statusbar-icons{display:flex;align-items:center;gap:6px;font-size:12px}
+
+/* Bottom nav */
+.bottomnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:rgba(13,15,20,.96);backdrop-filter:blur(24px);border-top:1px solid var(--b);padding:8px 0 calc(var(--safe));display:flex;z-index:50}
+.navbtn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:6px 0;transition:all .2s}
+.navbtn svg{width:22px;height:22px;stroke:var(--muted);transition:all .2s;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.navbtn span{font-size:10px;color:var(--muted);font-weight:500;transition:all .2s}
+.navbtn.active svg{stroke:var(--hasib)}
+.navbtn.active span{color:var(--hasib)}
+
+/* FAB */
+.fab{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#4f9eff,#6c5ce7);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;margin:0 4px;box-shadow:0 4px 20px rgba(79,158,255,.4);transition:transform .15s;flex-shrink:0}
+.fab:active{transform:scale(.9)}
+.fab svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+
+/* Section headers */
+.sec-head{padding:20px 20px 10px;display:flex;align-items:center;justify-content:space-between}
+.sec-title{font-size:12px;font-weight:700;color:var(--muted2);text-transform:uppercase;letter-spacing:.1em}
+.sec-action{font-size:12px;color:var(--hasib);font-weight:600;cursor:pointer}
+
+/* Cards */
+.card{background:var(--s1);border:1px solid var(--b);border-radius:var(--r);overflow:hidden}
+.pad{padding:16px}
+
+/* Balance hero */
+.hero{margin:8px 16px 16px;background:linear-gradient(135deg,#1a1d27,#13151c);border:1px solid var(--b);border-radius:22px;padding:22px 20px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-30px;right:-30px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(79,158,255,.15),transparent 70%)}
+.hero::after{content:'';position:absolute;bottom:-40px;left:-20px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(255,110,180,.08),transparent 70%)}
+.hero-label{font-size:11px;color:var(--muted2);font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.hero-amount{font-size:38px;font-weight:800;color:var(--text);letter-spacing:-1px;line-height:1}
+.hero-sub{font-size:12px;color:var(--muted2);margin-top:6px}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.hero-stat{background:rgba(255,255,255,.05);border-radius:12px;padding:11px 13px}
+.hero-stat-lbl{font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.hero-stat-val{font-size:16px;font-weight:700;font-family:'JetBrains Mono',monospace}
+
+/* Quick links */
+.qlinks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 16px 4px}
+.qlink{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;background:var(--s1);border:1px solid var(--b);border-radius:14px;cursor:pointer}
+.qlink-ico{font-size:20px}
+.qlink-lbl{font-size:10px;color:var(--muted2);font-weight:600;text-align:center}
+
+/* Account pills */
+.account-pills{display:flex;gap:8px;padding:0 16px 16px;overflow-x:auto;scrollbar-width:none}
+.account-pills::-webkit-scrollbar{display:none}
+.pill{display:flex;align-items:center;gap:7px;padding:9px 14px;border-radius:99px;border:1.5px solid var(--b);background:var(--s2);flex-shrink:0;cursor:pointer;transition:all .2s}
+.pill.active-all{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.2)}
+.pill-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.pill-lbl{font-size:12px;font-weight:600;color:var(--text)}
+.pill-cnt{font-size:10px;font-weight:700;padding:1px 6px;border-radius:99px;background:rgba(255,255,255,.08);color:var(--muted2)}
+
+/* Transaction items */
+.tx-list{padding:0 16px}
+.tx-group-date{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;padding:12px 0 8px}
+.tx-item{display:flex;align-items:center;gap:13px;padding:13px 14px;background:var(--s1);border:1px solid var(--b);border-radius:14px;margin-bottom:8px;cursor:pointer;transition:background .15s;position:relative}
+.tx-item:active{background:var(--s2)}
+.tx-ico{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.tx-info{flex:1;min-width:0}
+.tx-name{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx-meta{font-size:11px;color:var(--muted2);margin-top:2px;display:flex;align-items:center;gap:6px}
+.acct-tag{font-size:10px;font-weight:700;padding:1px 7px;border-radius:99px}
+.tx-right{text-align:right;flex-shrink:0}
+.tx-amt{font-size:15px;font-weight:700;font-family:'JetBrains Mono',monospace}
+.tx-amt.credit{color:var(--green)}
+.tx-amt.debit{color:var(--text)}
+.tx-amt.over{color:var(--red)}
+.over-tag{font-size:9px;font-weight:700;background:rgba(255,92,92,.15);color:var(--red);padding:2px 6px;border-radius:99px;margin-top:3px;display:inline-block}
+
+/* Sheets */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;display:none;align-items:flex-end;backdrop-filter:blur(6px)}
+.overlay.open{display:flex;animation:fadeIn .2s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.sheet{width:100%;max-width:430px;margin:0 auto;background:var(--s1);border-radius:24px 24px 0 0;padding-bottom:calc(var(--safe) + 16px);animation:slideUp .32s cubic-bezier(.32,1.2,.6,1);max-height:92dvh;overflow-y:auto}
+.sheet::-webkit-scrollbar{display:none}
+@keyframes slideUp{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
+.handle{width:36px;height:4px;background:var(--s3);border-radius:99px;margin:12px auto 0}
+.sheet-title{font-size:20px;font-weight:800;padding:16px 20px 4px}
+
+/* Amount input */
+.amt-wrap{padding:8px 20px 16px}
+.amt-row{display:flex;align-items:baseline;gap:4px}
+.amt-sym{font-size:32px;color:var(--muted);font-family:'JetBrains Mono',monospace;font-weight:500}
+.amt-inp{font-size:48px;font-weight:800;background:none;border:none;outline:none;color:#4f9eff;font-family:'JetBrains Mono',monospace;width:calc(100% - 40px);caret-color:#4f9eff}
+.amt-inp::placeholder{color:rgba(79,158,255,.25)}
+.amt-line{height:2px;background:linear-gradient(90deg,#4f9eff,#6c5ce7,transparent);margin:0 20px;border-radius:99px}
+
+/* Type toggle */
+.type-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px 20px 8px}
+.type-btn{padding:11px;border-radius:var(--rsm);border:1.5px solid var(--b);background:var(--s2);font-size:13px;font-weight:700;cursor:pointer;text-align:center;transition:all .2s;font-family:'Plus Jakarta Sans',sans-serif;color:var(--muted2)}
+.type-btn.active-out{background:rgba(255,92,92,.12);border-color:rgba(255,92,92,.4);color:var(--red)}
+.type-btn.active-in{background:rgba(61,214,140,.1);border-color:rgba(61,214,140,.35);color:var(--green)}
+
+/* Who paid toggle */
+.who-row{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;padding:4px 20px 8px}
+.who-btn{padding:9px 4px;border-radius:var(--rsm);border:1.5px solid var(--b);background:var(--s2);font-size:10px;font-weight:700;cursor:pointer;text-align:center;transition:all .2s;font-family:'Plus Jakarta Sans',sans-serif;color:var(--muted2);line-height:1.5}
+
+/* Label */
+.field-label{padding:4px 20px 4px;font-size:11px;font-weight:700;color:var(--muted2);text-transform:uppercase;letter-spacing:.08em}
+
+/* Desc input */
+.desc-wrap{padding:4px 20px 12px}
+.desc-inp{width:100%;background:var(--s2);border:1.5px solid var(--b);border-radius:var(--rsm);padding:13px 14px;color:var(--text);font-size:14px;font-family:'Plus Jakarta Sans',sans-serif;outline:none;transition:border-color .2s}
+.desc-inp:focus{border-color:#4f9eff}
+.desc-inp::placeholder{color:var(--muted)}
+select.desc-inp{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 7L11 1' stroke='%235a6275' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:calc(100% - 14px) center;padding-right:36px}
+select.desc-inp option{background:#1a1d27;color:#f0f2f8;padding:8px}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 20px 12px}
+.row-2 .desc-inp{margin:0}
+
+/* Category scroll */
+.cat-scroll{display:flex;gap:7px;padding:4px 20px 12px;overflow-x:auto;scrollbar-width:none}
+.cat-scroll::-webkit-scrollbar{display:none}
+
+/* Overspend row */
+.over-row{display:flex;align-items:center;justify-content:space-between;padding:4px 20px 16px}
+.toggle{width:46px;height:26px;border-radius:99px;background:var(--s3);position:relative;cursor:pointer;transition:background .2s;flex-shrink:0}
+.toggle.on{background:#ff5c5c}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.toggle.on::after{transform:translateX(20px)}
+
+/* Submit */
+.submit{margin:4px 20px 0;width:calc(100% - 40px);background:linear-gradient(135deg,#4f9eff,#6c5ce7);border:none;border-radius:var(--rsm);padding:16px;font-size:15px;font-weight:800;color:#fff;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:8px}
+.submit:active{transform:scale(.97)}
+.submit-outline{margin:8px 20px 0;width:calc(100% - 40px);background:none;border:1.5px solid var(--b2);border-radius:var(--rsm);padding:13px;font-size:13px;font-weight:700;color:var(--muted2);cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif}
+
+/* Toast */
+.toasts{position:fixed;top:60px;left:50%;transform:translateX(-50%);width:calc(100% - 32px);max-width:398px;z-index:200;pointer-events:none}
+.toast{background:var(--s2);border:1px solid var(--b2);border-radius:var(--rsm);padding:12px 16px;font-size:13px;display:flex;align-items:center;gap:10px;animation:toastIn .3s;margin-bottom:8px;box-shadow:0 8px 32px rgba(0,0,0,.5)}
+.toast.ok{border-left:3px solid var(--green)}
+.toast.err{border-left:3px solid var(--red)}
+.toast.warn{border-left:3px solid var(--amber)}
+@keyframes toastIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+
+/* Quick stats bar */
+.stats-bar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:0 16px 16px}
+.stats-bar.four{grid-template-columns:1fr 1fr 1fr 1fr}
+.stat-card{background:var(--s1);border:1px solid var(--b);border-radius:var(--rsm);padding:12px 10px}
+.stat-lbl{font-size:9px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.stat-val{font-size:17px;font-weight:800;font-family:'JetBrains Mono',monospace}
+
+/* Filter chips */
+.chip-row{display:flex;gap:8px;padding:0 16px 14px;overflow-x:auto;scrollbar-width:none}
+.chip-row::-webkit-scrollbar{display:none}
+.chip{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:99px;cursor:pointer;font-size:12px;font-weight:600;white-space:nowrap;background:var(--s2);border:1px solid var(--b);color:var(--muted2);flex-shrink:0}
+.chip.active{background:rgba(79,158,255,.12);border-color:rgba(79,158,255,.4);color:var(--hasib)}
+.chip-cnt{background:rgba(255,255,255,.1);padding:1px 6px;border-radius:99px;font-size:10px;font-weight:700}
+
+/* Bills tab */
+.freq-head{padding:16px 16px 8px;font-size:12px;font-weight:700;letter-spacing:.06em}
+.bill-item{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--s1);border:1px solid var(--b);border-radius:14px;margin-bottom:8px}
+.bill-ico{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.bill-info{flex:1;min-width:0}
+.bill-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bill-due{font-size:11px;color:var(--muted2);margin-top:2px}
+.bill-amt{font-size:14px;font-weight:700;font-family:'JetBrains Mono',monospace;text-align:right}
+.bill-status{font-size:9px;font-weight:700;padding:2px 7px;border-radius:99px;text-align:right;margin-top:3px;display:block;text-transform:uppercase}
+.st-due{background:rgba(255,92,92,.15);color:var(--red)}
+.st-soon{background:rgba(255,179,71,.15);color:var(--amber)}
+.st-ok{background:rgba(61,214,140,.1);color:var(--green)}
+.st-paid{background:rgba(255,255,255,.08);color:var(--muted2)}
+.bill-actions{display:flex;flex-direction:column;gap:5px;margin-left:2px}
+.icon-btn{background:rgba(255,255,255,.06);border:1px solid var(--b);border-radius:7px;width:26px;height:22px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:11px}
+
+/* Insights */
+.insight-card{background:var(--s1);border:1px solid var(--b);border-radius:var(--r);padding:16px;margin:0 16px 12px}
+.ins-title{font-size:13px;font-weight:700;margin-bottom:12px}
+.ins-bar-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.ins-bar-lbl{font-size:12px;color:var(--muted2);width:88px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ins-bar-track{flex:1;height:6px;background:var(--s3);border-radius:99px;overflow:hidden}
+.ins-bar-fill{height:6px;border-radius:99px}
+.ins-bar-val{font-size:12px;font-weight:700;font-family:'JetBrains Mono',monospace;width:54px;text-align:right;flex-shrink:0}
+
+/* Progress bar (mortgage) */
+.prog-track{height:8px;background:var(--s3);border-radius:99px;overflow:hidden;margin:10px 0 6px}
+.prog-fill{height:8px;border-radius:99px;background:linear-gradient(90deg,#4f9eff,#6c5ce7)}
+
+/* More-page list rows */
+.list-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--b)}
+.list-row:last-child{border-bottom:none}
+
+/* Search bar */
+.search-wrap{padding:0 16px 14px}
+.search-inp{width:100%;background:var(--s2);border:1.5px solid var(--b);border-radius:99px;padding:11px 18px 11px 44px;color:var(--text);font-size:14px;font-family:'Plus Jakarta Sans',sans-serif;outline:none;transition:border-color .2s;background-image:url("data:image/svg+xml,%3Csvg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%235a6275' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:14px center}
+.search-inp:focus{border-color:#4f9eff}
+.search-inp::placeholder{color:var(--muted)}
+
+/* Empty */
+.empty{text-align:center;padding:50px 20px;color:var(--muted)}
+.empty-ico{font-size:48px;margin-bottom:14px;opacity:.3}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="statusbar">
+    <div class="statusbar-time" id="clock">9:41</div>
+    <div class="statusbar-icons">
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor" style="color:var(--muted2)"><rect x="0" y="4" width="3" height="8" rx="1"/><rect x="4.5" y="2.5" width="3" height="9.5" rx="1"/><rect x="9" y="0.5" width="3" height="11.5" rx="1"/><rect x="13.5" y="0" width="2.5" height="12" rx="1" opacity=".3"/></svg>
+      <svg width="16" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--muted2)"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>
+      <span style="font-size:12px;font-weight:600;color:var(--muted2)" id="battery">🔋</span>
+    </div>
+  </div>
+
+  <div class="screen" id="screen"></div>
+
+  <nav class="bottomnav">
+    <div class="navbtn active" data-tab="home" onclick="nav('home',this)">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+      <span>Home</span>
+    </div>
+    <div class="navbtn" data-tab="bills" onclick="nav('bills',this)">
+      <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+      <span>Bills</span>
+    </div>
+    <div class="navbtn" onclick="openSheet()">
+      <button class="fab">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+    </div>
+    <div class="navbtn" data-tab="txns" onclick="nav('txns',this)">
+      <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      <span>History</span>
+    </div>
+    <div class="navbtn" data-tab="more" onclick="nav('more',this)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+      <span>More</span>
+    </div>
+  </nav>
+</div>
+
+<!-- Add/Edit Transaction Sheet -->
+<div class="overlay" id="sheet" onclick="closeOutside(event,'sheet')">
+  <div class="sheet" id="sheet-inner">
+    <div class="handle"></div>
+    <div class="sheet-title" id="sheet-title">Add Transaction</div>
+
+    <div class="amt-wrap">
+      <div class="amt-row">
+        <span class="amt-sym">$</span>
+        <input class="amt-inp" id="amt" type="number" inputmode="decimal" placeholder="0.00" step="0.01">
+      </div>
+    </div>
+    <div class="amt-line"></div>
+
+    <div class="type-row">
+      <div class="type-btn active-out" id="btn-out" onclick="setType('out')">💸 Expense</div>
+      <div class="type-btn" id="btn-in" onclick="setType('in')">💰 Income</div>
+    </div>
+
+    <div class="field-label">Account</div>
+    <div class="who-row" id="who-row"></div>
+
+    <div class="field-label">Category</div>
+    <div class="desc-wrap" style="padding-top:0">
+      <select class="desc-inp" id="cat-select" onchange="S.cat=this.value" style="cursor:pointer;font-size:14px;padding:13px 14px"></select>
+    </div>
+
+    <div class="desc-wrap">
+      <input class="desc-inp" id="desc" placeholder="Description e.g. Woolworths, OTR Fuel, KFC…" autocomplete="off" oninput="const c=autoDetectCat(this.value);if(c!==S.cat){S.cat=c;const sel=document.getElementById('cat-select');if(sel)sel.value=c;}">
+    </div>
+
+    <div class="over-row">
+      <div>
+        <div style="font-size:13px;font-weight:600">Flag as overspend ⚠️</div>
+        <div style="font-size:11px;color:var(--muted2);margin-top:2px">Marks this as exceeding budget</div>
+      </div>
+      <div class="toggle" id="over-toggle" onclick="this.classList.toggle('on')"></div>
+    </div>
+
+    <button class="submit" onclick="submitTxn()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Save Transaction
+    </button>
+  </div>
+</div>
+
+<!-- Add/Edit Bill Sheet -->
+<div class="overlay" id="billsheet" onclick="closeOutside(event,'billsheet')">
+  <div class="sheet" id="billsheet-inner">
+    <div class="handle"></div>
+    <div class="sheet-title" id="billsheet-title">Add Bill</div>
+
+    <div class="desc-wrap">
+      <input class="desc-inp" id="bf-name" placeholder="Bill name e.g. Electricity">
+    </div>
+    <div class="row-2">
+      <input class="desc-inp" id="bf-amount" type="number" inputmode="decimal" step="0.01" placeholder="Amount $">
+      <input class="desc-inp" id="bf-day" type="number" min="1" max="31" placeholder="Due day (1-31)">
+    </div>
+    <div class="field-label">Category</div>
+    <div class="desc-wrap" style="padding-top:0">
+      <select class="desc-inp" id="bf-cat"></select>
+    </div>
+    <div class="field-label">Repeats</div>
+    <div class="desc-wrap" style="padding-top:0">
+      <select class="desc-inp" id="bf-repeat">
+        <option>Weekly</option>
+        <option>Fortnightly</option>
+        <option selected>Monthly</option>
+        <option>Quarterly</option>
+        <option>Yearly</option>
+        <option>One-time</option>
+      </select>
+    </div>
+
+    <button class="submit" onclick="submitBill()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Save Bill
+    </button>
+    <button class="submit-outline" onclick="closeBillSheet()">Cancel</button>
+  </div>
+</div>
+
+<input type="file" id="import-file" accept="application/json" style="display:none">
+<div class="toasts" id="toasts"></div>
+
+<script>
+// ── ACCOUNTS ──────────────────────────────────────────────────
+const ACCOUNTS = {
+  'Hasib (Westpac)': {color:'#4f9eff', label:'Hasib', icon:'👨'},
+  'Anika (Westpac)': {color:'#ff6eb4', label:'Anika', icon:'👩'},
+  'NAB Home Loan':   {color:'#60a5fa', label:'NAB Home Loan', icon:'🏦'},
+  'Plenti':          {color:'#a78bfa', label:'Plenti', icon:'💸'},
+};
+
+const BILL_CATS = {
+  mortgage:     {ico:'🏦', color:'#5b9cf6', label:'🏦 Mortgage'},
+  utilities:    {ico:'⚡', color:'#f0c040', label:'⚡ Utilities'},
+  insurance:    {ico:'🛡️', color:'#a78bfa', label:'🛡️ Insurance'},
+  subscription: {ico:'📺', color:'#f87171', label:'📺 Subscription'},
+  school:       {ico:'🎒', color:'#fb923c', label:'🎒 School'},
+  other:        {ico:'📦', color:'#9ca3af', label:'📦 Other'},
+};
+
+const freqOrder = ['Weekly','Fortnightly','Monthly','Quarterly','Yearly','One-time'];
+const freqMeta = {
+  Weekly:      {label:'📅 Weekly',       color:'#f472b6', mo:52/12},
+  Fortnightly: {label:'📅 Fortnightly',  color:'#a78bfa', mo:26/12},
+  Monthly:     {label:'📅 Monthly',      color:'#5b9cf6', mo:1},
+  Quarterly:   {label:'📅 Quarterly',    color:'#34d399', mo:1/3},
+  Yearly:      {label:'📅 Yearly',       color:'#f0c040', mo:1/12},
+  'One-time':  {label:'📌 One-time',     color:'#9ca3af', mo:0},
+};
+
+const CATS = [
+  {ico:'🏪', lbl:'Coles',                keywords:['coles']},
+  {ico:'🛒', lbl:'Woolworths',           keywords:['woolworths','woolies']},
+  {ico:'🌶️', lbl:'Indian Groceries',    keywords:['desi','paikari','khatri','indian','spice','halal']},
+  {ico:'🥦', lbl:'Groceries',           keywords:['foodland','aldi','iga','fresh','fruit','bakery','chocolate box']},
+  {ico:'⛽', lbl:'OTR Fuel',            keywords:['otr fuel','fuel','petrol']},
+  {ico:'☕', lbl:'Coffee',              keywords:['coffee','cafe','starbucks','gloria','muffin']},
+  {ico:'🏪', lbl:'OTR Others',          keywords:['otr snack','otr other','on the run']},
+  {ico:'💳', lbl:'Low Rate Visa',       keywords:['low rate','nab card','mastercard','visa','low rate card']},
+  {ico:'👗', lbl:'Clothing',            keywords:['cotton on','kmart cloth','target','myer','david jones','h&m','city beach','glue']},
+  {ico:'💄', lbl:'Cosmetics',           keywords:['priceline','chemist','beauty','sephora','mecca','cosmetic']},
+  {ico:'🛋️', lbl:'Home & Furniture',   keywords:['ikea','harvey norman','bunnings','spotlight','big w home','freedom','adairs']},
+  {ico:'🚗', lbl:'Car Rego',            keywords:['rego','registration','service sa','dvs']},
+  {ico:'🍺', lbl:'Drinks',              keywords:["dan murphy","bws","liquorland","first choice","wine","beer","alcohol"]},
+  {ico:'💳', lbl:'Buy Now Pay Later',   keywords:['afterpay','after pay','zip','humm']},
+  {ico:'🇧🇩', lbl:'Dhaka',              keywords:['western union','dhaka','bangladesh','remit']},
+  {ico:'🍗', lbl:'KFC',                 keywords:['kfc','kentucky']},
+  {ico:'🍔', lbl:'Hungry Jacks',        keywords:["hungry jack","hungry jacks","hj's"]},
+  {ico:'🍽️', lbl:'Food Others',        keywords:['mcdonald','mcdonalds','subway','dominos','pizza','doordash','uber eat','deliveroo','menulog','grill','thai','chinese','indian food','restaurant','takeaway','noodle']},
+  {ico:'💰', lbl:'Salary/Regular Income', keywords:['salary','rje','peoplebank','dfe','payroll','wage']},
+  {ico:'🔄', lbl:'Transfer',            keywords:['transfer','osko','bpay','khairul']},
+  {ico:'🏦', lbl:'Bills',               keywords:['agl','sa water','superloop','optus','medibank','aami','plenti','mortgage']},
+  {ico:'📺', lbl:'Subscriptions/Renewals', keywords:['netflix','youtube','prime video','spotify','disney','stan','xbox']},
+  {ico:'💪', lbl:'Gyms & Fitness',      keywords:['goodlife','gym','fitness','taekwondo','swimming']},
+  {ico:'🎒', lbl:'Kids / School',       keywords:['emali','zarifa','zayyan','oshc','qkr','school','childcare']},
+  {ico:'📦', lbl:'Other Expenses',      keywords:[]},
+];
+const CAT_ICONS = Object.fromEntries(CATS.map(c=>[c.lbl,c.ico]));
+
+// ── DEFAULT SEED DATA (from the HomeFinance desktop dashboard) ─
+function defaultState(){
+  return {
+    tab: 'home',
+    who: 'Hasib (Westpac)',
+    type: 'out',
+    cat: 'Coles',
+    filter: 'all',
+    billFilter: 'all',
+    search: '',
+    editId: null,
+    billEditId: null,
+    nid: 2000,
+    billNid: 100,
+    subNid: 100,
+
+    txns: [
+      {id:1,name:'Prime Video',cat:'Subscriptions/Renewals',amount:7.99,type:'out',date:'2026-05-02',icon:'📺',over:false,account:'Hasib (Westpac)'},
+      {id:2,name:'Transfer → Home',cat:'Transfer',amount:500,type:'out',date:'2026-04-30',icon:'🔄',over:false,account:'Hasib (Westpac)'},
+      {id:3,name:'Western Union (Dhaka)',cat:'Dhaka',amount:200.99,type:'out',date:'2026-04-30',icon:'🇧🇩',over:false,account:'Hasib (Westpac)'},
+      {id:4,name:'Afterpay',cat:'Buy Now Pay Later',amount:85.51,type:'out',date:'2026-04-30',icon:'💳',over:true,account:'Hasib (Westpac)'},
+      {id:5,name:'ZIP Plus',cat:'Buy Now Pay Later',amount:60,type:'out',date:'2026-04-30',icon:'💳',over:true,account:'Hasib (Westpac)'},
+      {id:6,name:'Goodlife Gym',cat:'Gyms & Fitness',amount:15.85,type:'out',date:'2026-04-30',icon:'💪',over:false,account:'Hasib (Westpac)'},
+      {id:7,name:'Plenti Repayment',cat:'Bills',amount:441.78,type:'out',date:'2026-04-29',icon:'🏦',over:false,account:'Hasib (Westpac)'},
+      {id:8,name:'Salary — RJE Global',cat:'Salary/Regular Income',amount:1237,type:'in',date:'2026-04-29',icon:'💰',over:false,account:'Hasib (Westpac)'},
+      {id:9,name:'ZIP Plus',cat:'Buy Now Pay Later',amount:88,type:'out',date:'2026-04-24',icon:'💳',over:true,account:'Hasib (Westpac)'},
+      {id:10,name:'ZIP Plus',cat:'Buy Now Pay Later',amount:60,type:'out',date:'2026-04-24',icon:'💳',over:true,account:'Hasib (Westpac)'},
+      {id:11,name:'Western Union (Dhaka)',cat:'Dhaka',amount:200.99,type:'out',date:'2026-04-23',icon:'🇧🇩',over:false,account:'Hasib (Westpac)'},
+      {id:12,name:'Afterpay',cat:'Buy Now Pay Later',amount:40,type:'out',date:'2026-04-23',icon:'💳',over:false,account:'Hasib (Westpac)'},
+      {id:13,name:'Afterpay',cat:'Buy Now Pay Later',amount:19.72,type:'out',date:'2026-04-23',icon:'💳',over:false,account:'Hasib (Westpac)'},
+      {id:14,name:'Afterpay',cat:'Buy Now Pay Later',amount:19.5,type:'out',date:'2026-04-23',icon:'💳',over:false,account:'Hasib (Westpac)'},
+      {id:15,name:'Salary — RJE Global',cat:'Salary/Regular Income',amount:1237,type:'in',date:'2026-04-22',icon:'💰',over:false,account:'Hasib (Westpac)'},
+      {id:16,name:"Dan Murphy's",cat:'Drinks',amount:59.95,type:'out',date:'2026-04-20',icon:'🍺',over:false,account:'Hasib (Westpac)'},
+      {id:17,name:'YouTube Premium',cat:'Subscriptions/Renewals',amount:39.99,type:'out',date:'2026-04-16',icon:'📺',over:false,account:'Hasib (Westpac)'},
+      {id:18,name:'Western Union (Dhaka)',cat:'Dhaka',amount:200.99,type:'out',date:'2026-04-16',icon:'🇧🇩',over:false,account:'Hasib (Westpac)'},
+      {id:19,name:'Afterpay',cat:'Buy Now Pay Later',amount:55.36,type:'out',date:'2026-04-16',icon:'💳',over:true,account:'Hasib (Westpac)'},
+      {id:20,name:'Salary — RJE Global',cat:'Salary/Regular Income',amount:1237,type:'in',date:'2026-04-15',icon:'💰',over:false,account:'Hasib (Westpac)'},
+      {id:21,name:'Facebook Ads',cat:'Other Expenses',amount:19.99,type:'out',date:'2026-04-13',icon:'📘',over:false,account:'Hasib (Westpac)'},
+      {id:22,name:'KFC',cat:'KFC',amount:18.9,type:'out',date:'2026-04-13',icon:'🍗',over:false,account:'Hasib (Westpac)'},
+      {id:23,name:'Western Union (Dhaka)',cat:'Dhaka',amount:200.99,type:'out',date:'2026-04-09',icon:'🇧🇩',over:false,account:'Hasib (Westpac)'},
+      {id:24,name:'Plenti Interest',cat:'Other Expenses',amount:229.15,type:'out',date:'2026-04-29',icon:'⚠️',over:true,account:'Plenti'},
+      {id:25,name:'Plenti Interest',cat:'Other Expenses',amount:185.24,type:'out',date:'2026-03-30',icon:'⚠️',over:true,account:'Plenti'},
+    ],
+
+    bills: [
+      {id:1,name:'Mortgage',icon:'🏦',amount:4568,dueDay:23,color:'#5b9cf6',cat:'mortgage',repeat:'Monthly'},
+      {id:2,name:'RAA Energy — Electricity',icon:'⚡',amount:85,dueDay:10,color:'#f0c040',cat:'utilities',repeat:'Weekly'},
+      {id:3,name:'AGL — Gas Bill',icon:'🔥',amount:140,dueDay:22,color:'#f97316',cat:'utilities',repeat:'Monthly'},
+      {id:4,name:'SA Water — 14 Bikila Ct',icon:'💧',amount:100,dueDay:6,color:'#6ee7b7',cat:'utilities',repeat:'Monthly'},
+      {id:5,name:'Council Rates',icon:'🏛️',amount:1247.46,dueDay:1,color:'#34d399',cat:'other',repeat:'Quarterly'},
+      {id:6,name:'Home Insurance',icon:'🛡️',amount:185,dueDay:6,color:'#f472b6',cat:'insurance',repeat:'Monthly'},
+      {id:7,name:'Hasib Rego',icon:'🚗',amount:170,dueDay:18,color:'#a78bfa',cat:'insurance',repeat:'Quarterly'},
+      {id:8,name:'Anika Rego',icon:'🚙',amount:175,dueDay:26,color:'#e879f9',cat:'insurance',repeat:'Monthly'},
+      {id:9,name:'RAA',icon:'🛻',amount:21,dueDay:15,color:'#fb923c',cat:'insurance',repeat:'Monthly'},
+      {id:10,name:'AAMI (Anika)',icon:'🛡️',amount:113,dueDay:15,color:'#60a5fa',cat:'insurance',repeat:'Monthly'},
+      {id:11,name:'AAMI (Hasib)',icon:'🛡️',amount:89,dueDay:15,color:'#818cf8',cat:'insurance',repeat:'Monthly'},
+      {id:12,name:'Medibank',icon:'🏥',amount:125,dueDay:10,color:'#4ade80',cat:'insurance',repeat:'Fortnightly'},
+      {id:13,name:'Optus',icon:'📱',amount:243.55,dueDay:15,color:'#facc15',cat:'utilities',repeat:'Monthly'},
+      {id:14,name:'YouTube Premium',icon:'▶️',amount:40,dueDay:15,color:'#f87171',cat:'subscription',repeat:'Monthly'},
+      {id:15,name:'Google Drive (Hasib)',icon:'🔷',amount:15,dueDay:15,color:'#4285f4',cat:'subscription',repeat:'Monthly'},
+      {id:16,name:'Google Drive (Anika)',icon:'🔷',amount:15,dueDay:11,color:'#34a853',cat:'subscription',repeat:'Monthly'},
+      {id:17,name:'Amazon Prime',icon:'📦',amount:13,dueDay:5,color:'#f59e0b',cat:'subscription',repeat:'Monthly'},
+      {id:18,name:'Xbox Game Pass',icon:'🎮',amount:23,dueDay:7,color:'#107c10',cat:'subscription',repeat:'Monthly'},
+      {id:19,name:'Ring',icon:'🔔',amount:15,dueDay:23,color:'#6b7280',cat:'subscription',repeat:'Monthly'},
+      {id:20,name:'Amazon Music',icon:'🎵',amount:24.99,dueDay:9,color:'#00a8e1',cat:'subscription',repeat:'Monthly'},
+      {id:21,name:"Anika's Phone Plan",icon:'📱',amount:120,dueDay:1,color:'#e879f9',cat:'utilities',repeat:'Monthly'},
+      {id:22,name:'Swimming',icon:'🏊',amount:54,dueDay:7,color:'#22d3ee',cat:'other',repeat:'Fortnightly'},
+      {id:23,name:'Pimpala',icon:'🏡',amount:140,dueDay:1,color:'#a3e635',cat:'other',repeat:'Quarterly'},
+      {id:24,name:'Goodlife Gym',icon:'💪',amount:15,dueDay:1,color:'#8b5cf6',cat:'other',repeat:'Weekly'},
+      {id:25,name:'Tae Kwon Do',icon:'🥋',amount:100,dueDay:1,color:'#f97316',cat:'other',repeat:'Monthly'},
+      {id:26,name:'Humm90 ⚠️',icon:'💳',amount:240,dueDay:1,color:'#f87171',cat:'other',repeat:'Monthly'},
+      {id:27,name:'OSHC Fees',icon:'🎒',amount:50,dueDay:1,color:'#fb923c',cat:'school',repeat:'Weekly'},
+      {id:28,name:'ZIP Anika',icon:'💳',amount:80,dueDay:1,color:'#e879f9',cat:'other',repeat:'Weekly'},
+      {id:29,name:'ZIP Plus Hasib ⚠️',icon:'💳',amount:60,dueDay:1,color:'#f87171',cat:'other',repeat:'Weekly'},
+      {id:30,name:'ZIP Money',icon:'💳',amount:150,dueDay:1,color:'#a78bfa',cat:'other',repeat:'Monthly'},
+      {id:31,name:'Plenti',icon:'🏦',amount:441.78,dueDay:29,color:'#5b9cf6',cat:'other',repeat:'Monthly'},
+      {id:32,name:'Superloop Internet — 14 Bikila Ct',icon:'🌐',amount:100,dueDay:2,color:'#22d3ee',cat:'utilities',repeat:'Monthly'},
+      {id:33,name:'Fine (Anika)',icon:'⚠️',amount:100,dueDay:1,color:'#f87171',cat:'other',repeat:'Monthly'},
+      {id:34,name:"Hasib's Dhaka",icon:'🇧🇩',amount:200,dueDay:1,color:'#006a4e',cat:'other',repeat:'Weekly'},
+    ],
+
+    subs: [
+      {id:1,name:'YouTube Premium',icon:'▶️',price:40,cycle:'Monthly',active:true,color:'#f87171'},
+      {id:2,name:'Amazon Prime',icon:'📦',price:13,cycle:'Monthly',active:true,color:'#f59e0b'},
+      {id:3,name:'Prime Video',icon:'🎬',price:7.99,cycle:'Monthly',active:true,color:'#00a8e1'},
+      {id:4,name:'Amazon Music',icon:'🎵',price:24.99,cycle:'Monthly',active:true,color:'#00a8e1'},
+      {id:5,name:'Xbox Game Pass',icon:'🎮',price:23,cycle:'Monthly',active:true,color:'#107c10'},
+      {id:6,name:'Google Drive x2',icon:'🔷',price:30,cycle:'Monthly',active:true,color:'#4285f4'},
+      {id:7,name:'Ring',icon:'🔔',price:15,cycle:'Monthly',active:true,color:'#6b7280'},
+      {id:8,name:'Goodlife Gym',icon:'💪',price:15,cycle:'Weekly',active:true,color:'#8b5cf6'},
+      {id:9,name:'Rhee Taekwondo',icon:'🥋',price:100,cycle:'Monthly',active:true,color:'#f97316'},
+      {id:10,name:'iCloud',icon:'☁️',price:2.99,cycle:'Monthly',active:false,color:'#6b7280'},
+    ],
+
+    school: [
+      {id:1,name:'Zayyan',grade:'Primary',icon:'👦',termFee:145,paid:false,color:'#fb923c',nextDue:'Jun 1',cycle:'Every 3 months'},
+    ],
+
+    childcare: [
+      {id:1,name:'Zarifa',center:'Emali Early Learning Centre',icon:'👶',weeklyFee:388,paid:true,color:'#e879f9',nextDue:'May 9'},
+    ],
+
+    mortgage: {balance:714005.09, original:820000, rate:3.75, monthly:4568, weekly:1142, nextDue:'May 5', yearsLeft:25, owners:'Hasib & Anika'},
+
+    income: {
+      hasib: {weekly:1200, name:'Hasib'},
+      anika: {weekly:2500, name:'Anika'},
+    },
+  };
+}
+
+// ── STATE / PERSISTENCE ─────────────────────────────────────────
+const STORAGE_KEY = 'homefinance.v1';
+let S;
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const saved = JSON.parse(raw);
+      S = Object.assign(defaultState(), saved);
+      S.tab='home'; S.filter='all'; S.billFilter='all'; S.search=''; S.editId=null; S.billEditId=null;
+      return;
+    }
+  }catch(e){ console.warn('Could not load saved data, using defaults', e); }
+  S = defaultState();
+  saveState();
+}
+function saveState(){
+  try{
+    const {tab,filter,billFilter,search,editId,billEditId,who,type,cat,...persisted} = S;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(persisted));
+  }catch(e){ console.warn('Could not save data', e); }
+}
+
+// ── UTILS ──────────────────────────────────────────────────────
+const fmt = n => '$' + Math.abs(Number(n)).toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmts = n => Math.abs(n)>=1000?(n<0?'-':'')+'$'+(Math.abs(n)/1000).toFixed(1)+'k':'$'+Math.round(n);
+const daysUntil = d => { const n=new Date(); n.setHours(0,0,0,0); let t=new Date(n.getFullYear(),n.getMonth(),d); if(t<n)t.setMonth(t.getMonth()+1); return Math.round((t-n)/86400000); };
+const groupByDate = txns => {
+  const g={};
+  txns.forEach(t=>{ const d=t.date; if(!g[d])g[d]=[]; g[d].push(t); });
+  return g;
+};
+const relDate = d => {
+  const today = new Date().toISOString().split('T')[0];
+  const yest = new Date(Date.now()-86400000).toISOString().split('T')[0];
+  if(d===today) return 'Today';
+  if(d===yest) return 'Yesterday';
+  return new Date(d).toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'});
+};
+const billStatus = b => {
+  if(b.status==='paid') return 'paid';
+  const d=daysUntil(b.dueDay);
+  return d<=3?'due':d<=10?'soon':'ok';
+};
+const statusOrder = {due:0,soon:1,ok:2,paid:3};
+const $ = id => document.getElementById(id);
+
+function toast(msg,type='ok'){
+  const el=document.createElement('div');
+  el.className=`toast ${type}`;
+  const icons={ok:'✅',err:'🔴',warn:'⚠️'};
+  el.innerHTML=`<span>${icons[type]}</span><span style="flex:1">${msg}</span>`;
+  $('toasts').appendChild(el);
+  setTimeout(()=>el.style.animation='toastIn .3s reverse',2700);
+  setTimeout(()=>el.remove(),3000);
+}
+
+// ── NAV ──────────────────────────────────────────────────────
+function nav(tab,el){
+  S.tab=tab;
+  document.querySelectorAll('.navbtn[data-tab]').forEach(b=>b.classList.remove('active'));
+  const btn = el || document.querySelector(`[data-tab="${tab}"]`);
+  if(btn) btn.classList.add('active');
+  $('screen').scrollTop=0;
+  render();
+}
+
+// ── TRANSACTION SHEET ────────────────────────────────────────
+function renderWho(selected){
+  const el=$('who-row');
+  el.innerHTML = Object.keys(ACCOUNTS).map(a=>{
+    const acc=ACCOUNTS[a];
+    const active = a===selected;
+    return `<div class="who-btn" id="who-${a.replace(/[^a-z0-9]/gi,'')}" onclick="setWho('${a.replace(/'/g,"\\'")}')" style="${active?`background:${acc.color}20;border-color:${acc.color}80;color:${acc.color}`:''}">${acc.icon}<br>${acc.label}</div>`;
+  }).join('');
+}
+
+function openSheet(editId=null){
+  S.editId=editId;
+  renderWho(S.who);
+  if(editId){
+    const t=S.txns.find(t=>t.id===editId);
+    $('sheet-title').textContent='Edit Transaction';
+    $('amt').value=t.amount;
+    $('desc').value=t.name;
+    setType(t.type);
+    setWho(t.account);
+    S.cat=t.cat;
+    $('over-toggle').classList.toggle('on', !!t.over);
+  } else {
+    $('sheet-title').textContent='Add Transaction';
+    $('amt').value='';
+    $('desc').value='';
+    setType('out');
+    setWho(S.who);
+    $('over-toggle').classList.remove('on');
+    S.cat='Coles';
+  }
+  renderCats(S.cat);
+  $('sheet').classList.add('open');
+  setTimeout(()=>$('amt').focus(),350);
+}
+function closeSheet(){ $('sheet').classList.remove('open'); }
+function closeOutside(e,id){ if(e.target===$(id)){ if(id==='sheet') closeSheet(); else closeBillSheet(); } }
+
+function setType(t){
+  S.type=t;
+  $('btn-out').className='type-btn'+(t==='out'?' active-out':'');
+  $('btn-in').className='type-btn'+(t==='in'?' active-in':'');
+}
+
+function setWho(w){
+  S.who=w;
+  renderWho(w);
+}
+
+function renderCats(selected){
+  const el = $('cat-select');
+  if(!el) return;
+  el.innerHTML = CATS.map(c=>`<option value="${c.lbl}" ${c.lbl===selected?'selected':''}>${c.ico} ${c.lbl}</option>`).join('');
+  el.value = selected || S.cat || 'Coles';
+  S.cat = el.value;
+}
+
+function autoDetectCat(desc){
+  const d = desc.toLowerCase();
+  for(const cat of CATS){
+    if(cat.keywords.some(k=>d.includes(k))) return cat.lbl;
+  }
+  return S.cat || 'Other Expenses';
+}
+
+function submitTxn(){
+  const amt=parseFloat($('amt').value);
+  const desc=$('desc').value.trim();
+  const over=$('over-toggle').classList.contains('on');
+  const selEl=$('cat-select');
+  if(selEl) S.cat=selEl.value;
+  if(!amt||amt<=0){toast('Please enter an amount','warn');return;}
+  const name=desc||(S.type==='in'?'Income':'Expense');
+  const icon=CAT_ICONS[S.cat]||'📦';
+  const today=new Date().toISOString().split('T')[0];
+  if(S.editId){
+    const t=S.txns.find(t=>t.id===S.editId);
+    t.amount=amt;t.name=name;t.type=S.type;t.account=S.who;t.cat=S.cat;t.icon=icon;t.over=over;
+    toast('Transaction updated ✓','ok');
+  } else {
+    S.txns.unshift({id:S.nid++,name,cat:S.cat,amount:amt,type:S.type,date:today,icon,over,account:S.who});
+    toast(`${S.type==='in'?'+':'−'}${fmt(amt)} added!`,'ok');
+    if(over) setTimeout(()=>toast('⚠️ Overspend flagged!','warn'),400);
+  }
+  saveState();
+  closeSheet();
+  nav('txns');
+}
+
+function deleteTxn(id){
+  const t=S.txns.find(t=>t.id===id);
+  if(t && confirm(`Delete "${t.name}"?`)){
+    S.txns=S.txns.filter(t=>t.id!==id);
+    saveState();
+    toast('Deleted','warn');
+    render();
+  }
+}
+
+// ── BILL SHEET ────────────────────────────────────────────────
+function renderBillCats(selected){
+  const el=$('bf-cat');
+  el.innerHTML = Object.entries(BILL_CATS).map(([k,v])=>`<option value="${k}" ${k===selected?'selected':''}>${v.label}</option>`).join('');
+}
+
+function openBillSheet(editId=null){
+  S.billEditId=editId;
+  renderBillCats(editId ? S.bills.find(b=>b.id===editId)?.cat : 'other');
+  if(editId){
+    const b=S.bills.find(b=>b.id===editId);
+    $('billsheet-title').textContent='Edit Bill';
+    $('bf-name').value=b.name;
+    $('bf-amount').value=b.amount;
+    $('bf-day').value=b.dueDay;
+    $('bf-cat').value=b.cat;
+    $('bf-repeat').value=b.repeat;
+  } else {
+    $('billsheet-title').textContent='Add Bill';
+    $('bf-name').value='';
+    $('bf-amount').value='';
+    $('bf-day').value='';
+    $('bf-repeat').value='Monthly';
+  }
+  $('billsheet').classList.add('open');
+  setTimeout(()=>$('bf-name').focus(),350);
+}
+function closeBillSheet(){ $('billsheet').classList.remove('open'); }
+
+function submitBill(){
+  const name=$('bf-name').value.trim();
+  const amount=parseFloat($('bf-amount').value);
+  const dueDay=parseInt($('bf-day').value,10);
+  const cat=$('bf-cat').value;
+  const repeat=$('bf-repeat').value;
+  if(!name){toast('Please enter a bill name','warn');return;}
+  if(!amount||amount<=0){toast('Please enter an amount','warn');return;}
+  if(!dueDay||dueDay<1||dueDay>31){toast('Due day must be 1-31','warn');return;}
+  const meta=BILL_CATS[cat];
+  if(S.billEditId){
+    const b=S.bills.find(b=>b.id===S.billEditId);
+    b.name=name;b.amount=amount;b.dueDay=dueDay;b.cat=cat;b.repeat=repeat;b.color=meta.color;
+    delete b.status;
+    toast('Bill updated ✓','ok');
+  } else {
+    S.bills.push({id:S.billNid++,name,icon:meta.ico,amount,dueDay,color:meta.color,cat,repeat});
+    toast('Bill added ✓','ok');
+  }
+  saveState();
+  closeBillSheet();
+  render();
+}
+
+function editBill(id){ openBillSheet(id); }
+function deleteBill(id){
+  const b=S.bills.find(b=>b.id===id);
+  if(b && confirm(`Delete "${b.name}"?`)){
+    S.bills=S.bills.filter(b=>b.id!==id);
+    saveState();
+    toast(`${b.name} deleted`,'warn');
+    render();
+  }
+}
+function markPaid(id){
+  const b=S.bills.find(b=>b.id===id);
+  if(b){ b.status='paid'; saveState(); toast(`${b.name} marked paid ✓`,'ok'); render(); }
+}
+
+// ── SUBSCRIPTIONS / SCHOOL / CHILDCARE actions ──────────────────
+function toggleSub(id){
+  const s=S.subs.find(s=>s.id===id);
+  if(s){ s.active=!s.active; saveState(); render(); }
+}
+function toggleSchoolPaid(id){
+  const sc=S.school.find(s=>s.id===id);
+  if(sc){ sc.paid=!sc.paid; saveState(); toast(sc.paid?'Marked paid ✓':'Marked unpaid','ok'); render(); }
+}
+function toggleChildcarePaid(id){
+  const c=S.childcare.find(c=>c.id===id);
+  if(c){ c.paid=!c.paid; saveState(); toast(c.paid?'Marked paid ✓':'Marked unpaid','ok'); render(); }
+}
+
+// ── BACKUP / RESET ────────────────────────────────────────────
+function exportBackup(){
+  const {tab,filter,billFilter,search,editId,billEditId,who,type,cat,...persisted} = S;
+  const blob = new Blob([JSON.stringify(persisted,null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `homefinance-backup-${new Date().toISOString().split('T')[0]}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  toast('Backup downloaded ✓','ok');
+}
+function triggerImport(){ $('import-file').click(); }
+let importListenerAttached = false;
+function attachImportListener(){
+  if(importListenerAttached) return;
+  importListenerAttached = true;
+  $('import-file').addEventListener('change', e=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try{
+        const data = JSON.parse(reader.result);
+        if(!data.txns || !data.bills) throw new Error('Invalid backup file');
+        S = Object.assign(defaultState(), data);
+        S.tab='more'; S.filter='all'; S.billFilter='all'; S.search=''; S.editId=null; S.billEditId=null;
+        saveState();
+        toast('Backup restored ✓','ok');
+        render();
+      }catch(err){
+        toast('Could not read backup file','err');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value='';
+  });
+}
+function resetDemoData(){
+  if(confirm('Reset all data back to the original demo data? This cannot be undone.')){
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
+  }
+}
+
+// ── RENDER HOME ───────────────────────────────────────────────
+function renderHome(){
+  const ym = new Date().toISOString().slice(0,7);
+  const monthTxns = S.txns.filter(t=>t.date.startsWith(ym));
+  const income = monthTxns.filter(t=>t.type==='in').reduce((a,t)=>a+t.amount,0);
+  const spent = monthTxns.filter(t=>t.type==='out').reduce((a,t)=>a+t.amount,0);
+  const net = income-spent;
+  const overTxns = S.txns.filter(t=>t.over);
+  const moBills = S.bills.reduce((a,b)=>a+b.amount*(freqMeta[b.repeat]?.mo||0),0);
+  const dueBills = [...S.bills].filter(b=>billStatus(b)==='due'||billStatus(b)==='soon')
+    .sort((a,b)=>daysUntil(a.dueDay)-daysUntil(b.dueDay)).slice(0,3);
+  const recent = S.txns.slice(0,5);
+
+  return`
+  <div style="padding:8px 20px 4px;display:flex;align-items:center;justify-content:space-between">
+    <div>
+      <div style="font-size:22px;font-weight:800">HomeFinance</div>
+      <div style="font-size:12px;color:var(--muted2);margin-top:1px">Hasib & Anika · ${new Date().toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long'})}</div>
+    </div>
+    <div style="width:40px;height:40px;border-radius:12px;background:var(--s2);border:1px solid var(--b);display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer" onclick="nav('more')">⚙️</div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-label">This Month · Net</div>
+    <div class="hero-amount" style="color:${net>=0?'var(--text)':'var(--red)'}">${net>=0?'':'-'}${fmt(net)}</div>
+    <div class="hero-sub">${fmt(income)} in · ${fmt(spent)} out</div>
+    <div class="hero-grid">
+      <div class="hero-stat">
+        <div class="hero-stat-lbl">📅 Monthly Bills</div>
+        <div class="hero-stat-val" style="color:var(--amber)">${fmts(moBills)}</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-lbl">🏦 Mortgage Owing</div>
+        <div class="hero-stat-val" style="color:var(--nab)">${fmts(S.mortgage.balance)}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="qlinks">
+    <div class="qlink" onclick="nav('bills')"><span class="qlink-ico">📋</span><span class="qlink-lbl">Bills</span></div>
+    <div class="qlink" onclick="S.moreSection='subs';nav('more')"><span class="qlink-ico">🔄</span><span class="qlink-lbl">Subs</span></div>
+    <div class="qlink" onclick="S.moreSection='school';nav('more')"><span class="qlink-ico">🎒</span><span class="qlink-lbl">School</span></div>
+    <div class="qlink" onclick="S.moreSection='mortgage';nav('more')"><span class="qlink-ico">🏦</span><span class="qlink-lbl">Mortgage</span></div>
+  </div>
+
+  ${overTxns.length>0?`
+  <div style="margin:12px 16px 4px;background:rgba(255,92,92,.08);border:1px solid rgba(255,92,92,.25);border-radius:var(--r);padding:13px 15px;display:flex;gap:10px;align-items:flex-start">
+    <span style="font-size:20px">🚨</span>
+    <div style="flex:1">
+      <div style="font-size:13px;font-weight:700;color:var(--red)">${overTxns.length} overspend transaction${overTxns.length>1?'s':''}</div>
+      <div style="font-size:11px;color:var(--muted2);margin-top:2px">${overTxns.map(t=>t.name).slice(0,2).join(', ')}${overTxns.length>2?'…':''} — ${fmt(overTxns.reduce((a,t)=>a+t.amount,0))}</div>
+    </div>
+    <span onclick="nav('txns')" style="font-size:11px;color:var(--hasib);font-weight:700;cursor:pointer;white-space:nowrap">View →</span>
+  </div>`:''}
+
+  <div class="sec-head">
+    <span class="sec-title">Due Soon</span>
+    <span class="sec-action" onclick="nav('bills')">All bills →</span>
+  </div>
+  <div style="padding:0 16px 8px">
+    ${dueBills.length===0?`<div style="text-align:center;padding:20px;color:var(--muted)">All bills on track ✅</div>`:''}
+    ${dueBills.map(b=>{
+      const st=billStatus(b); const d=daysUntil(b.dueDay);
+      return `
+      <div class="bill-item" style="border-color:${st==='due'?'rgba(255,92,92,.3)':'rgba(255,179,71,.2)'}">
+        <div class="bill-ico" style="background:${b.color}20">${b.icon}</div>
+        <div class="bill-info">
+          <div class="bill-name">${b.name}</div>
+          <div class="bill-due">${b.repeat} · Due ${b.dueDay}</div>
+        </div>
+        <div>
+          <div class="bill-amt" style="color:${b.color}">${fmt(b.amount)}</div>
+          <span class="bill-status ${st==='due'?'st-due':'st-soon'}">${st==='due'?(d<=0?'Overdue':'Due today'):d+'d left'}</span>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>
+
+  <div class="sec-head">
+    <span class="sec-title">Recent Transactions</span>
+    <span class="sec-action" onclick="nav('txns')">See all →</span>
+  </div>
+  <div class="tx-list" style="padding-bottom:8px">
+    ${recent.length===0?`<div class="empty"><div class="empty-ico">📭</div><div>No transactions yet</div></div>`:''}
+    ${recent.map(t=>{
+      const acc=ACCOUNTS[t.account]||{color:'#888'};
+      return`<div class="tx-item" onclick="openSheet(${t.id})">
+        <div class="tx-ico" style="background:${t.type==='in'?'rgba(61,214,140,.1)':t.over?'rgba(255,92,92,.1)':'var(--s2)'}">${t.icon}</div>
+        <div class="tx-info">
+          <div class="tx-name">${t.name}</div>
+          <div class="tx-meta">
+            <span class="acct-tag" style="background:${acc.color}20;color:${acc.color}">${acc.label||t.account}</span>
+            <span>${t.cat} · ${relDate(t.date)}</span>
+          </div>
+        </div>
+        <div class="tx-right">
+          <div class="tx-amt ${t.type==='in'?'credit':t.over?'over':'debit'}">${t.type==='in'?'+':'−'}${fmt(t.amount)}</div>
+          ${t.over?'<div class="over-tag">OVER</div>':''}
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+// ── RENDER TRANSACTIONS ────────────────────────────────────────
+function renderTxns(){
+  let txns=[...S.txns];
+  if(S.filter!=='all') txns=txns.filter(t=>t.account===S.filter);
+  if(S.search) txns=txns.filter(t=>t.name.toLowerCase().includes(S.search.toLowerCase())||t.cat.toLowerCase().includes(S.search.toLowerCase()));
+  const totalIn=txns.filter(t=>t.type==='in').reduce((a,t)=>a+t.amount,0);
+  const totalOut=txns.filter(t=>t.type==='out').reduce((a,t)=>a+t.amount,0);
+  const groups=groupByDate(txns);
+  const accts=['all',...Object.keys(ACCOUNTS)];
+
+  return`
+  <div style="padding:16px 16px 8px;display:flex;align-items:center;justify-content:space-between">
+    <div style="font-size:22px;font-weight:800">History</div>
+    <div style="font-size:12px;color:var(--muted2)">${txns.length} transactions</div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-card">
+      <div class="stat-lbl">In</div>
+      <div class="stat-val" style="color:var(--green)">${fmts(totalIn)}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-lbl">Out</div>
+      <div class="stat-val" style="color:var(--red)">${fmts(totalOut)}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-lbl">Net</div>
+      <div class="stat-val" style="color:${totalIn-totalOut>=0?'var(--green)':'var(--red)'}">${fmts(totalIn-totalOut)}</div>
+    </div>
+  </div>
+
+  <div class="search-wrap">
+    <input class="search-inp" placeholder="Search transactions…" value="${S.search}" oninput="S.search=this.value;render()">
+  </div>
+
+  <div class="account-pills">
+    ${accts.map(a=>{
+      const acc=ACCOUNTS[a];
+      return `
+      <div class="pill ${S.filter===a?(a==='all'?'active-all':''):''}" style="${S.filter===a&&acc?`background:${acc.color}20;border-color:${acc.color}66`:''}" onclick="S.filter='${a}';render()">
+        ${acc?`<div class="pill-dot" style="background:${acc.color}"></div>`:''}
+        <span class="pill-lbl">${a==='all'?'👥 All':acc.icon+' '+acc.label}</span>
+        <span class="pill-cnt">${a==='all'?S.txns.length:S.txns.filter(t=>t.account===a).length}</span>
+      </div>`;
+    }).join('')}
+  </div>
+
+  <div class="tx-list">
+    ${txns.length===0?`<div class="empty"><div class="empty-ico">📭</div><div>No transactions found</div></div>`:''}
+    ${Object.entries(groups).sort((a,b)=>b[0].localeCompare(a[0])).map(([date,dayTxns])=>`
+      <div class="tx-group-date">${relDate(date)}</div>
+      ${dayTxns.map(t=>{
+        const acc=ACCOUNTS[t.account]||{color:'#888',label:t.account};
+        return`<div class="tx-item">
+          <div class="tx-ico" style="background:${t.type==='in'?'rgba(61,214,140,.1)':t.over?'rgba(255,92,92,.1)':'var(--s2)'}">${t.icon}</div>
+          <div class="tx-info">
+            <div class="tx-name">${t.name}</div>
+            <div class="tx-meta">
+              <span class="acct-tag" style="background:${acc.color}20;color:${acc.color}">${acc.label}</span>
+              <span>${t.cat}</span>
+            </div>
+          </div>
+          <div class="tx-right">
+            <div class="tx-amt ${t.type==='in'?'credit':t.over?'over':'debit'}">${t.type==='in'?'+':'−'}${fmt(t.amount)}</div>
+            ${t.over?'<div class="over-tag">OVER</div>':''}
+          </div>
+          <div style="display:flex;gap:6px;margin-left:8px">
+            <button onclick="openSheet(${t.id})" style="background:rgba(79,158,255,.1);border:1px solid rgba(79,158,255,.2);border-radius:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px">✏️</button>
+            <button onclick="deleteTxn(${t.id})" style="background:rgba(255,92,92,.1);border:1px solid rgba(255,92,92,.2);border-radius:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px">🗑</button>
+          </div>
+        </div>`;
+      }).join('')}`).join('')}
+  </div>`;
+}
+
+// ── RENDER BILLS ───────────────────────────────────────────────
+function renderBills(){
+  const withStatus = S.bills.map(b=>({b, st:billStatus(b)}));
+  const dueCnt = withStatus.filter(x=>x.st==='due').length;
+  const soonCnt = withStatus.filter(x=>x.st==='soon').length;
+  const okCnt = withStatus.filter(x=>x.st==='ok').length;
+  const paidCnt = withStatus.filter(x=>x.st==='paid').length;
+  const moBills = S.bills.reduce((a,b)=>a+b.amount*(freqMeta[b.repeat]?.mo||0),0);
+
+  let filtered = [...S.bills].sort((a,b)=>statusOrder[billStatus(a)]-statusOrder[billStatus(b)] || daysUntil(a.dueDay)-daysUntil(b.dueDay));
+  if(S.billFilter==='soon') filtered=filtered.filter(b=>billStatus(b)==='due'||billStatus(b)==='soon');
+  else if(S.billFilter==='paid') filtered=filtered.filter(b=>billStatus(b)==='paid');
+  else if(S.billFilter==='ok') filtered=filtered.filter(b=>billStatus(b)==='ok');
+
+  const groups={};
+  filtered.forEach(b=>{ const key=b.repeat||'Monthly'; if(!groups[key]) groups[key]=[]; groups[key].push(b); });
+
+  const billRow = b=>{
+    const st=billStatus(b); const d=daysUntil(b.dueDay);
+    return `<div class="bill-item">
+      <div class="bill-ico" style="background:${b.color}20">${b.icon}</div>
+      <div class="bill-info">
+        <div class="bill-name">${b.name}</div>
+        <div class="bill-due">Due ${String(b.dueDay).padStart(2,'0')} · ${BILL_CATS[b.cat]?.label||b.cat}</div>
+      </div>
+      <div>
+        <div class="bill-amt" style="color:${b.color}">${fmt(b.amount)}</div>
+        <span class="bill-status ${st==='due'?'st-due':st==='soon'?'st-soon':st==='paid'?'st-paid':'st-ok'}">${st==='due'?(d<=0?'Overdue':'Due today'):st==='soon'?d+'d left':st==='paid'?'Paid ✓':'On track'}</span>
+      </div>
+      <div class="bill-actions">
+        <div class="icon-btn" onclick="editBill(${b.id})">✏️</div>
+        <div class="icon-btn" onclick="markPaid(${b.id})">✓</div>
+        <div class="icon-btn" onclick="deleteBill(${b.id})">🗑</div>
+      </div>
+    </div>`;
+  };
+
+  return`
+  <div style="padding:16px 16px 8px;display:flex;align-items:center;justify-content:space-between">
+    <div style="font-size:22px;font-weight:800">Bills</div>
+    <div class="icon-btn" style="width:34px;height:30px;font-size:15px" onclick="openBillSheet()">➕</div>
+  </div>
+
+  <div class="stats-bar four">
+    <div class="stat-card"><div class="stat-lbl">Overdue</div><div class="stat-val" style="color:var(--red)">${dueCnt}</div></div>
+    <div class="stat-card"><div class="stat-lbl">Soon</div><div class="stat-val" style="color:var(--amber)">${soonCnt}</div></div>
+    <div class="stat-card"><div class="stat-lbl">On Track</div><div class="stat-val" style="color:var(--green)">${okCnt}</div></div>
+    <div class="stat-card"><div class="stat-lbl">Monthly $</div><div class="stat-val" style="color:var(--hasib);font-size:14px">${fmts(moBills)}</div></div>
+  </div>
+
+  <div class="chip-row">
+    ${[{key:'all',label:'All Bills',count:S.bills.length},{key:'soon',label:'⚡ Due Soon',count:dueCnt+soonCnt},{key:'ok',label:'✅ On Track',count:okCnt},{key:'paid',label:'✓ Paid',count:paidCnt}].map(f=>`
+      <div class="chip ${S.billFilter===f.key?'active':''}" onclick="S.billFilter='${f.key}';render()">${f.label}<span class="chip-cnt">${f.count}</span></div>`).join('')}
+  </div>
+
+  ${filtered.length===0?`<div class="empty"><div class="empty-ico">📋</div><div>No bills in this category</div></div>`:''}
+  ${freqOrder.filter(f=>groups[f]&&groups[f].length).map(freq=>`
+    <div class="freq-head" style="color:${freqMeta[freq].color}">${freqMeta[freq].label} (${groups[freq].length})</div>
+    <div style="padding:0 16px 4px">${groups[freq].map(billRow).join('')}</div>
+  `).join('')}`;
+}
+
+// ── RENDER MORE ──────────────────────────────────────────────
+function renderMore(){
+  const allOut=S.txns.filter(t=>t.type==='out');
+  const byCat={};
+  allOut.forEach(t=>{ byCat[t.cat]=(byCat[t.cat]||0)+t.amount; });
+  const sorted=Object.entries(byCat).sort((a,b)=>b[1]-a[1]);
+  const maxCat=sorted[0]?.[1]||1;
+  const byAcct={};
+  allOut.forEach(t=>{ byAcct[t.account]=(byAcct[t.account]||0)+t.amount; });
+  const totalOut=Object.values(byAcct).reduce((a,v)=>a+v,0)||1;
+  const catColors=['#4f9eff','#ff6eb4','#ff9f43','#a78bfa','#3dd68c','#ff5c5c','#ffb347','#22d3ee','#f0c040','#fb923c','#6ee7b7','#60a5fa'];
+
+  const activeSubs = S.subs.filter(s=>s.active);
+  const subMonthly = activeSubs.reduce((a,s)=>a+s.price*(s.cycle==='Weekly'?52/12:s.cycle==='Fortnightly'?26/12:s.cycle==='Yearly'?1/12:1),0);
+
+  const m=S.mortgage;
+  const paidPct = Math.min(100, Math.round((1-m.balance/m.original)*100));
+
+  attachImportListener();
+
+  return`
+  <div style="padding:16px 16px 4px"><div style="font-size:22px;font-weight:800">More</div></div>
+
+  <div class="sec-head"><span class="sec-title">🏦 Mortgage</span></div>
+  <div class="card" style="margin:0 16px 16px;padding:16px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <div>
+        <div style="font-size:11px;color:var(--muted2)">Balance owing</div>
+        <div style="font-size:24px;font-weight:800;font-family:'JetBrains Mono',monospace">${fmt(m.balance)}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:11px;color:var(--muted2)">Rate</div>
+        <div style="font-size:16px;font-weight:700;color:var(--hasib)">${m.rate}%</div>
+      </div>
+    </div>
+    <div class="prog-track"><div class="prog-fill" style="width:${paidPct}%"></div></div>
+    <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted2)">
+      <span>${paidPct}% paid off</span><span>of ${fmt(m.original)}</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">
+      <div class="hero-stat"><div class="hero-stat-lbl">Weekly</div><div class="hero-stat-val">${fmt(m.weekly)}</div></div>
+      <div class="hero-stat"><div class="hero-stat-lbl">Monthly</div><div class="hero-stat-val">${fmt(m.monthly)}</div></div>
+    </div>
+    <div style="font-size:11px;color:var(--muted2);margin-top:10px">Next due ${m.nextDue} · ~${m.yearsLeft} yrs left · ${m.owners}</div>
+  </div>
+
+  <div class="sec-head">
+    <span class="sec-title">🔄 Subscriptions</span>
+    <span class="sec-action">${fmts(subMonthly)}/mo</span>
+  </div>
+  <div class="card" style="margin:0 16px 16px;padding:6px 16px">
+    ${S.subs.map(s=>`
+      <div class="list-row" onclick="toggleSub(${s.id})" style="cursor:pointer;opacity:${s.active?1:.45}">
+        <div class="bill-ico" style="background:${s.color}20;width:36px;height:36px;font-size:16px">${s.icon}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;font-weight:600;${s.active?'':'text-decoration:line-through'}">${s.name}</div>
+          <div style="font-size:11px;color:var(--muted2)">${s.cycle}${s.active?'':' · Inactive'}</div>
+        </div>
+        <div style="font-size:13px;font-weight:700;font-family:'JetBrains Mono',monospace">${fmt(s.price)}</div>
+      </div>`).join('')}
+  </div>
+
+  <div class="sec-head"><span class="sec-title">🎒 School & Childcare</span></div>
+  <div class="card" style="margin:0 16px 16px;padding:6px 16px">
+    ${S.school.map(s=>`
+      <div class="list-row">
+        <div class="bill-ico" style="background:${s.color}20;width:36px;height:36px;font-size:16px">${s.icon}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;font-weight:600">${s.name} · ${s.grade}</div>
+          <div style="font-size:11px;color:var(--muted2)">${s.cycle} · Next due ${s.nextDue}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:13px;font-weight:700;font-family:'JetBrains Mono',monospace">${fmt(s.termFee)}</div>
+          <div class="bill-status ${s.paid?'st-ok':'st-soon'}" style="cursor:pointer" onclick="toggleSchoolPaid(${s.id})">${s.paid?'Paid ✓':'Unpaid'}</div>
+        </div>
+      </div>`).join('')}
+    ${S.childcare.map(c=>`
+      <div class="list-row">
+        <div class="bill-ico" style="background:${c.color}20;width:36px;height:36px;font-size:16px">${c.icon}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;font-weight:600">${c.name}</div>
+          <div style="font-size:11px;color:var(--muted2)">${c.center} · Next due ${c.nextDue}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:13px;font-weight:700;font-family:'JetBrains Mono',monospace">${fmt(c.weeklyFee)}/wk</div>
+          <div class="bill-status ${c.paid?'st-ok':'st-soon'}" style="cursor:pointer" onclick="toggleChildcarePaid(${c.id})">${c.paid?'Paid ✓':'Unpaid'}</div>
+        </div>
+      </div>`).join('')}
+  </div>
+
+  <div class="sec-head"><span class="sec-title">📊 Insights</span></div>
+  <div class="insight-card">
+    <div class="ins-title">💸 Spending by Category</div>
+    ${sorted.length===0?`<div style="color:var(--muted);font-size:12px">No spending yet</div>`:''}
+    ${sorted.slice(0,8).map(([cat,amt],i)=>`
+      <div class="ins-bar-row">
+        <div class="ins-bar-lbl">${CAT_ICONS[cat]||'📦'} ${cat}</div>
+        <div class="ins-bar-track"><div class="ins-bar-fill" style="width:${Math.round(amt/maxCat*100)}%;background:${catColors[i%catColors.length]}"></div></div>
+        <div class="ins-bar-val" style="color:${catColors[i%catColors.length]}">${fmts(amt)}</div>
+      </div>`).join('')}
+  </div>
+  <div class="insight-card">
+    <div class="ins-title">👥 Spending by Account</div>
+    ${Object.entries(byAcct).sort((a,b)=>b[1]-a[1]).map(([acc,amt])=>{
+      const meta=ACCOUNTS[acc]||{color:'#888',icon:'👤',label:acc};
+      return`<div class="ins-bar-row">
+        <div class="ins-bar-lbl">${meta.icon} ${meta.label}</div>
+        <div class="ins-bar-track"><div class="ins-bar-fill" style="width:${Math.round(amt/totalOut*100)}%;background:${meta.color}"></div></div>
+        <div class="ins-bar-val" style="color:${meta.color}">${fmts(amt)}</div>
+      </div>`;
+    }).join('')}
+  </div>
+  <div class="insight-card">
+    <div class="ins-title">💡 Quick Savings Tips</div>
+    ${[
+      {icon:'💳',tip:'Stop Afterpay/ZIP/Humm BNPL — saves ~$400+/mo'},
+      {icon:'👶',tip:'Apply for CCS childcare subsidy on MyGov — saves $150–$200/mo'},
+      {icon:'📱',tip:'Merge Optus plans into one family plan — saves ~$124/mo'},
+      {icon:'🏦',tip:'Consolidate high-interest loans into one — reduces total interest paid'},
+    ].map(t=>`
+      <div style="display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--b)">
+        <span style="font-size:18px">${t.icon}</span>
+        <span style="font-size:12px;color:var(--muted2);line-height:1.5">${t.tip}</span>
+      </div>`).join('')}
+  </div>
+
+  <div class="sec-head"><span class="sec-title">⚙️ App</span></div>
+  <div class="card" style="margin:0 16px 24px;padding:6px 16px">
+    <div class="list-row" style="cursor:pointer" onclick="installApp()">
+      <span style="font-size:18px">📲</span>
+      <div style="flex:1"><div style="font-size:13px;font-weight:600">Install App</div><div style="font-size:11px;color:var(--muted2)">Add HomeFinance to your home screen</div></div>
+    </div>
+    <div class="list-row" style="cursor:pointer" onclick="exportBackup()">
+      <span style="font-size:18px">⬇️</span>
+      <div style="flex:1"><div style="font-size:13px;font-weight:600">Export Backup</div><div style="font-size:11px;color:var(--muted2)">Download all your data as a JSON file</div></div>
+    </div>
+    <div class="list-row" style="cursor:pointer" onclick="triggerImport()">
+      <span style="font-size:18px">⬆️</span>
+      <div style="flex:1"><div style="font-size:13px;font-weight:600">Restore Backup</div><div style="font-size:11px;color:var(--muted2)">Load data from a previously exported file</div></div>
+    </div>
+    <div class="list-row" style="cursor:pointer" onclick="resetDemoData()">
+      <span style="font-size:18px">♻️</span>
+      <div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--red)">Reset Demo Data</div><div style="font-size:11px;color:var(--muted2)">Erase everything and start over</div></div>
+    </div>
+  </div>`;
+}
+
+// ── MAIN RENDER ────────────────────────────────────────────────
+function render(){
+  const map={home:renderHome,txns:renderTxns,bills:renderBills,more:renderMore};
+  $('screen').innerHTML=(map[S.tab]||renderHome)();
+}
+
+// ── CLOCK ──────────────────────────────────────────────────────
+function updateClock(){
+  const now=new Date();
+  $('clock').textContent=now.toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit',hour12:false});
+}
+updateClock();
+setInterval(updateClock,10000);
+if('getBattery' in navigator){
+  navigator.getBattery().then(b=>{
+    const upd=()=>{ $('battery').textContent = Math.round(b.level*100)+'%'; };
+    upd(); b.addEventListener('levelchange',upd);
+  });
+}
+
+// ── INIT ───────────────────────────────────────────────────────
+loadState();
+render();
+
+// ── PWA install / service worker ────────────────────────────────
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js')
+      .then(r => console.log('SW registered:', r.scope))
+      .catch(e => console.log('SW error:', e));
+  });
+}
+
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  setTimeout(() => {
+    if(deferredPrompt && !window.matchMedia('(display-mode: standalone)').matches){
+      const el = document.createElement('div');
+      el.style.cssText = 'position:fixed;bottom:85px;left:16px;right:16px;background:#1a1d27;border:1.5px solid rgba(79,158,255,.5);border-radius:16px;padding:14px 16px;z-index:9999;display:flex;gap:12px;align-items:center;box-shadow:0 8px 32px rgba(0,0,0,.6)';
+      el.innerHTML = '<span style="font-size:32px">📲</span><div style="flex:1"><div style="font-size:13px;font-weight:700;color:#f0f2f8">Install HomeFinance</div><div style="font-size:11px;color:#8892a8;margin-top:2px">Install as app on your home screen</div></div><button onclick="deferredPrompt.prompt();this.parentElement.remove()" style="background:#4f9eff;border:none;border-radius:10px;padding:8px 14px;font-size:12px;font-weight:700;color:#fff;cursor:pointer;font-family:inherit">Install</button><span onclick="this.parentElement.remove()" style="color:#5a6275;cursor:pointer;font-size:20px;padding:4px">×</span>';
+      document.body.appendChild(el);
+      setTimeout(()=>el.remove(), 15000);
+    }
+  }, 3000);
+});
+
+function installApp(){
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    deferredPrompt=null;
+    return;
+  }
+  if(window.matchMedia('(display-mode: standalone)').matches){
+    toast('Already installed ✓','ok');
+    return;
+  }
+  const ua = navigator.userAgent.toLowerCase();
+  if(/iphone|ipad|ipod/.test(ua)){
+    toast('Tap Share → Add to Home Screen','ok');
+  } else if(ua.includes('samsungbrowser')){
+    toast('Tap ☰ Menu → Add page to → Home screen','ok');
+  } else {
+    toast('Tap ⋮ Menu → Install app / Add to Home screen','ok');
+  }
+}
+
+window.addEventListener('load', () => {
+  const isIos = /iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase());
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if(isIos && !isStandalone && !localStorage.getItem('iosPrompt')){
+    localStorage.setItem('iosPrompt','1');
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.style.cssText = 'position:fixed;bottom:85px;left:16px;right:16px;background:#1a1d27;border:1.5px solid rgba(79,158,255,.5);border-radius:16px;padding:14px 16px;z-index:9999;display:flex;gap:12px;align-items:flex-start;box-shadow:0 8px 32px rgba(0,0,0,.6)';
+      el.innerHTML = '<span style="font-size:32px">📲</span><div style="flex:1"><div style="font-size:13px;font-weight:700;color:#f0f2f8">Install HomeFinance</div><div style="font-size:11px;color:#8892a8;margin-top:3px">Tap <strong style="color:#f0f2f8">Share</strong> → <strong style="color:#f0f2f8">Add to Home Screen</strong></div></div><span onclick="this.parentElement.remove()" style="color:#5a6275;cursor:pointer;font-size:20px;padding:4px">×</span>';
+      document.body.appendChild(el);
+      setTimeout(()=>el.remove(), 10000);
+    }, 2000);
+  }
+});
+</script>
+</body>
+</html>
